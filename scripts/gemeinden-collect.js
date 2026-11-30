@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path');
 const geo = require('../lib/geo'), L = require('../lib/layers');
 const { quickCheck } = require('../lib/analyze');
 const { sunshineNormals } = require('../lib/weather');
+const { bfsAt, gwrCenter, dwOf, metrics } = require('./gemeinden-lib');
 const OUT = path.join(__dirname, '..', 'content', 'gemeinden.json');
 const API = 'https://api3.geo.admin.ch/rest/services/api';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -38,21 +39,6 @@ async function center(g) {
   return { E: Math.round(hit.y), N: Math.round(hit.x), lat: hit.lat, lon: hit.lon, src: 'gg25' };
 }
 
-const numOf = v => { const m = String(v ?? '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
-async function metrics(c) {
-  const [q, wx, alt, quake, car] = await Promise.all([
-    quickCheck(c.E, c.N), sunshineNormals(c.E, c.N), geo.height(c.E, c.N).catch(() => null),
-    geo.query(L.quake, c.E, c.N, 0).catch(() => null), geo.query(L.reachCar, c.E, c.N, 0).catch(() => null)]);
-  const qa = Array.isArray(quake) && quake[0]?.attrs, ca = Array.isArray(car) && car[0]?.attrs;
-  return {
-    alt: alt != null ? Math.round(typeof alt === 'object' ? alt.height ?? alt : alt) : null,
-    road: q.road?.value ?? null, pt: q.ptClass, radon: q.radon, power: q.power, solar: q.solar,
-    quake: qa ? String(qa.Erdbebenzone_SIA_261 || qa.zone || qa.label || '').replace(/^Z\s*/i, '') || null : null,
-    carMin: ca ? numOf(ca.strasse_reisezeit_z) : null, ptMin: ca ? numOf(ca.oev_reisezeit_z) : null,
-    sun: wx && !wx.error ? { st: wx.station.name, abbr: wx.station.abbr, km: +wx.station.distKm.toFixed(1), stAlt: wx.station.alt, year: Math.round(wx.yearH), month: wx.normMin.map(v => Math.round(v / 60)) } : null,
-  };
-}
-
 (async () => {
   const db = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { updated: null, items: {} };
   const gs = await list(); console.log('Gemeinden', gs.length);
@@ -60,9 +46,12 @@ async function metrics(c) {
   let n = 0; const save = () => { db.updated = new Date().toISOString().slice(0, 10); fs.writeFileSync(OUT, JSON.stringify(db)); };
   await geo.pool(todo, 4, async g => {
     try {
-      const c = await center(g); if (!c) { console.log('kein Zentrum', g.name); return; }
+      // Ortsnamen sind nicht eindeutig (Au, Wald, Allmendingen ...): Zentrum nur uebernehmen, wenn es in der Gemeinde liegt
+      let c = await center(g);
+      if (!c || (await bfsAt(c.E, c.N)) !== g.bfs) c = await gwrCenter(g.bfs);
+      if (!c) { console.log('kein Zentrum', g.name); return; }
       const m = await metrics(c);
-      db.items[g.bfs] = { ...g, c, m };
+      db.items[g.bfs] = { ...g, c, m, dw: await dwOf(g.bfs, c).catch(() => null) };
     } catch (e) { console.log('Fehler', g.name, e.message); }
     if (++n % 25 === 0) { save(); console.log(n, '/', todo.length); }
     await sleep(150);
