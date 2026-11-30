@@ -120,6 +120,18 @@ app.get('/api/order/:id/data', (req, res) => {
 
 // ===================== Firmenkunden (B2B) =====================
 const chf = r => (r / 100).toLocaleString('de-CH', { minimumFractionDigits: 0 });
+// --- Gratis-Lage-Check (Lead-Magnet): wenige Kennzahlen, Cache pro Adresse ---
+const qcCache = new Map();
+app.get('/api/quickcheck', limit(15, 600000), async (req, res) => {
+  const E = +req.query.E, N = +req.query.N;
+  if (!geo.inSwitzerland(E, N)) return res.status(400).json({ error: 'Bitte eine Adresse aus der Vorschlagsliste wählen.' });
+  const k = `${Math.round(E / 10)}|${Math.round(N / 10)}`;
+  try {
+    if (!qcCache.has(k)) { qcCache.set(k, await require('./lib/analyze').quickCheck(E, N)); if (qcCache.size > 5000) qcCache.delete(qcCache.keys().next().value); }
+    res.set('Cache-Control', 'private, max-age=3600').json(qcCache.get(k));
+  } catch (e) { qcCache.delete(k); res.status(502).json({ error: 'Die Geodienste antworten gerade nicht. Bitte später erneut versuchen.' }); }
+});
+
 app.get('/api/b2b/packages', (req, res) => res.json(cfg.packages.map(p => ({ ...p, price: p.priceRappen / 100, perReport: +(p.priceRappen / 100 / p.credits).toFixed(2) }))));
 
 async function packageCheckout(a, pkgId) {

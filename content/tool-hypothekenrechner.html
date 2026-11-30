@@ -1,0 +1,68 @@
+<div class="toolwrap">
+  <nav class="crumbs" aria-label="Brotkrumen"><a href="/">Start</a> › <a href="/tools">Tools</a> › Hypothekenrechner</nav>
+  <h1>Hypothekenrechner: Tragbarkeit und Eigenkapital berechnen</h1>
+  <p class="lead">Rechnen Sie in einer Minute, ob eine Liegenschaft nach den üblichen Regeln der Schweizer Banken finanzierbar ist: Belehnung, harte Eigenmittel, Amortisation und Tragbarkeit mit kalkulatorischem Zins.</p>
+  <div class="tgrid">
+    <form class="order" id="f" novalidate>
+      <label for="price">Kaufpreis (CHF)</label><input id="price" type="number" value="1200000" step="10000" min="0">
+      <label for="equity">Eigenmittel total (CHF)</label><input id="equity" type="number" value="260000" step="5000" min="0">
+      <label for="pk">davon Pensionskasse, Vorbezug (CHF)</label><input id="pk" type="number" value="0" step="5000" min="0">
+      <label for="income">Bruttoeinkommen Haushalt pro Jahr (CHF)</label><input id="income" type="number" value="220000" step="5000" min="0">
+      <div class="row">
+        <div><label for="rate">Effektiver Zins (%)</label><input id="rate" type="number" value="1.8" step="0.05" min="0"></div>
+        <div><label for="calc">Kalkulatorischer Zins (%)</label><input id="calc" type="number" value="5" step="0.25" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label for="side">Nebenkosten (% des Preises)</label><input id="side" type="number" value="1" step="0.1" min="0"></div>
+        <div><label for="years">Amortisation 2. Hypothek (Jahre)</label><input id="years" type="number" value="15" step="1" min="1"></div>
+      </div>
+    </form>
+    <div class="out">
+      <h2>Ergebnis</h2>
+      <dl class="kv">
+        <dt>Hypothek</dt><dd id="o_mort"></dd>
+        <dt>Belehnung</dt><dd id="o_ltv"></dd>
+        <dt>1. Hypothek (bis 66.7 %)</dt><dd id="o_h1"></dd>
+        <dt>2. Hypothek</dt><dd id="o_h2"></dd>
+        <dt>Harte Eigenmittel</dt><dd id="o_hard"></dd>
+        <dt>Amortisation pro Jahr</dt><dd id="o_amo"></dd>
+      </dl>
+      <h2 style="margin-top:18px">Tragbarkeit</h2>
+      <div class="meter"><i id="o_bar"></i></div>
+      <dl class="kv"><dt>Anteil am Einkommen (max. 33 %)</dt><dd class="big" id="o_trag"></dd></dl>
+      <p id="o_verdict" style="margin:6px 0 14px"></p>
+      <dl class="kv">
+        <dt>Effektive Kosten pro Monat</dt><dd id="o_month"></dd>
+        <dt>Höchster tragbarer Kaufpreis</dt><dd id="o_max"></dd>
+      </dl>
+      <p class="small" style="color:var(--muted);margin-top:14px">Vereinfachte Rechnung nach den üblichen Richtlinien (Selbstregulierung der Banken). Einzelne Banken rechnen abweichend. Keine Finanzberatung.</p>
+    </div>
+  </div>
+  <section class="prose" style="padding:0;max-width:none">
+    <h2>So rechnen Schweizer Banken die Tragbarkeit</h2>
+    <p>Die Bank prüft, ob die Wohnkosten auch bei höheren Zinsen tragbar sind. Dazu rechnet sie mit einem <b>kalkulatorischen Zins von meist 5 %</b> auf die ganze Hypothek, plus <b>Nebenkosten von rund 1 %</b> des Kaufpreises pro Jahr und der <b>Amortisation</b> der zweiten Hypothek. Diese Summe darf in der Regel <b>höchstens einen Drittel</b> des Bruttoeinkommens ausmachen.</p>
+    <h3>Eigenmittel</h3><p>Mindestens 20 % des Kaufpreises müssen aus Eigenmitteln stammen. Davon müssen mindestens 10 % «harte» Eigenmittel sein, also nicht aus der Pensionskasse (Vorbezug). Säule 3a, Erspartes und Schenkungen zählen als hart.</p>
+    <h3>Erste und zweite Hypothek</h3><p>Bis zwei Drittel des Belehnungswerts gilt als erste Hypothek. Den Teil darüber, die zweite Hypothek, müssen Sie in der Regel innert 15 Jahren oder bis zur Pensionierung zurückzahlen, direkt oder indirekt über die Säule 3a.</p>
+    <h3>Die Lage zählt mit</h3><p>Banken bewerten die Liegenschaft selbst. Lärm, Naturgefahren und geplante Projekte in der Umgebung können den Belehnungswert senken. Der <a href="/">Lagebericht</a> zeigt diese Punkte vor dem Bankgespräch.</p>
+  </section>
+</div>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), chf = v => 'CHF ' + Math.round(v).toLocaleString('de-CH'), pct = v => (100 * v).toFixed(1) + ' %';
+  function calc() {
+    const P = +$('price').value || 0, EM = +$('equity').value || 0, PK = Math.min(+$('pk').value || 0, EM), Y = +$('income').value || 0;
+    const r = (+$('rate').value || 0) / 100, k = (+$('calc').value || 0) / 100, side = (+$('side').value || 0) / 100, yrs = Math.max(1, +$('years').value || 15);
+    const M = Math.max(0, P - EM), ltv = P ? M / P : 0, h1 = Math.min(M, P * 2 / 3), h2 = Math.max(0, M - h1), amo = h2 / yrs, hard = P ? (EM - PK) / P : 0;
+    const cost = M * k + P * side + amo, trag = Y ? cost / Y : 0;
+    const maxP = (() => { let lo = 0, hi = 2e7; for (let i = 0; i < 60; i++) { const p = (lo + hi) / 2, m = Math.max(0, p - EM), a = Math.max(0, m - p * 2 / 3) / yrs, c = m * k + p * side + a; if (c <= Y / 3 && m <= 0.8 * p && (EM - PK) >= 0.1 * p) lo = p; else hi = p; } return lo; })();
+    $('o_mort').textContent = chf(M); $('o_ltv').textContent = pct(ltv); $('o_h1').textContent = chf(h1); $('o_h2').textContent = chf(h2);
+    $('o_hard').textContent = pct(hard); $('o_amo').textContent = chf(amo);
+    $('o_trag').textContent = pct(trag); $('o_bar').style.width = Math.min(100, trag / 0.5 * 100) + '%';
+    $('o_bar').style.background = trag <= 0.33 ? '#3f8f5f' : trag <= 0.38 ? '#e0a10b' : '#c8553d';
+    const issues = []; if (ltv > 0.8) issues.push('Belehnung über 80 %'); if (hard < 0.1) issues.push('harte Eigenmittel unter 10 %'); if (trag > 0.33) issues.push('Tragbarkeit über 33 %');
+    $('o_verdict').innerHTML = issues.length ? `<span class="pill r">kritisch</span> ${issues.join(', ')}.` : '<span class="pill g">tragbar</span> Alle drei Regeln sind eingehalten.';
+    $('o_month').textContent = chf((M * r + P * side + amo) / 12); $('o_max').textContent = chf(Math.floor(maxP / 1000) * 1000);
+  }
+  document.querySelectorAll('#f input').forEach(i => i.addEventListener('input', calc)); calc();
+})();
+</script>

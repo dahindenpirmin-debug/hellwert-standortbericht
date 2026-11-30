@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Illustration: Adresse im Gelände mit Sonnenbahnen im Sommer und Winter">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3d44"/><stop offset="1" stop-color="#2a7f86"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1f2"/><stop offset="1" stop-color="#cfe3e5"/></linearGradient>
+    <clipPath id="r"><rect width="640" height="480" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="640" height="480" fill="url(#sky)"/>
+    <g fill="none" stroke="#fff" stroke-linecap="round">
+      <path d="M40 330C150 70 490 70 600 330" stroke-dasharray="2 10" stroke-width="5" opacity=".9"/>
+      <path d="M150 330C230 220 410 220 490 330" stroke-dasharray="2 10" stroke-width="5" opacity=".55"/>
+    </g>
+    <circle cx="320" cy="135" r="26" fill="#f0a202"/><circle cx="320" cy="135" r="44" fill="#f0a202" opacity=".18"/>
+    <circle cx="410" cy="262" r="14" fill="#f6cf6b"/>
+    <text x="352" y="122" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="15" opacity=".85">21. Juni</text>
+    <text x="430" y="252" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="15" opacity=".7">21. Dezember</text>
+    <path d="M0 300 80 250l70 30 60-60 80 70 70-40 90 60 70-50 120 70v150H0z" fill="#1d6b72" opacity=".75"/>
+    <path d="M0 340 120 300l90 30 110-40 120 40 90-25 110 35v160H0z" fill="url(#hill)"/>
+    <g fill="none" stroke="#0e5a63" stroke-width="2" opacity=".35">
+      <path d="M0 380c120-30 220-10 320-30s210 10 320-10"/><path d="M0 410c120-25 220-5 320-25s210 10 320-5"/><path d="M0 440c140-20 240 0 330-15s200 5 310 0"/>
+    </g>
+    <g transform="translate(300 300)">
+      <path d="M0 50 26 28l26 22v28H0z" fill="#fff" stroke="#0e5a63" stroke-width="3"/>
+      <rect x="20" y="58" width="12" height="20" fill="#0e5a63"/>
+      <path d="M26-38c-15 0-26 11-26 25 0 19 26 41 26 41s26-22 26-41c0-14-11-25-26-25z" fill="#f0a202"/>
+      <circle cx="26" cy="-13" r="9" fill="#fff"/>
+    </g>
+    <g font-family="Inter,Arial,sans-serif" font-size="14" fill="#0e5a63">
+      <rect x="430" y="380" width="180" height="64" rx="12" fill="#fff" opacity=".95"/>
+      <text x="446" y="404" font-weight="700">Sonne pro Jahr</text>
+      <text x="446" y="430" font-size="22" font-weight="700" fill="#16222b">1'420 h</text>
+      <text x="532" y="430" font-size="13" fill="#3f8f5f">sonnig</text>
+    </g>
+  </g>
+</svg>

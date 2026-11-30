@@ -17,17 +17,17 @@ services:
       - key: DATA_DIR
         value: /app/data
       - key: BASE_URL
-        sync: false        # z.B. https://lagebild.onrender.com oder eigene Domain
+        value: "https://lagebild-schweiz.ch"
       - key: BRAND_NAME
         value: Lagebild
       - key: BRAND_DOMAIN
-        sync: false
+        value: "lagebild-schweiz.ch"
       - key: COMPANY_NAME
-        sync: false
+        value: "HEMAPI AG"
       - key: SUPPORT_EMAIL
-        sync: false
+        value: "info@lagebild-schweiz.ch"
       - key: PRICE_RAPPEN
-        sync: false
+        value: "3900"
       - key: STRIPE_SECRET_KEY
         sync: false        # zuerst sk_test_...
       - key: STRIPE_WEBHOOK_SECRET

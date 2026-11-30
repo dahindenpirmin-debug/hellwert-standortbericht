@@ -7,8 +7,8 @@ const fs = require('fs'), cfg = require('../lib/config'), { analyze } = require(
   const mark = fs.readFileSync('public/img/icon.svg', 'utf8');
   await p.setContent(`<body style="margin:0;width:1200px;height:630px;background:linear-gradient(150deg,#0b3d44,#0e5a63 60%,#2a7f86);color:#fff;font-family:Inter,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 90px;box-sizing:border-box">
     <div style="display:flex;align-items:center;gap:22px"><div style="width:92px;height:92px">${mark}</div><div style="font-size:76px;font-weight:700;letter-spacing:-3px">${cfg.brand.toLowerCase()}</div></div>
-    <div style="font-size:54px;font-weight:300;line-height:1.15;margin-top:44px;max-width:900px">Was diese Adresse ausmacht, bevor Sie unterschreiben.</div>
-    <div style="font-size:26px;opacity:.85;margin-top:26px">Standortbericht für jede Schweizer Adresse · Sonne, Lärm, Strahlung, Gefahren, geplante Projekte</div></body>`);
+    <div style="font-size:54px;font-weight:300;line-height:1.15;margin-top:44px;max-width:900px">Der Lagebericht für jede Schweizer Adresse.</div>
+    <div style="font-size:26px;opacity:.85;margin-top:26px">Standortbericht für jede Schweizer Adresse · Sonnenstunden · Lärm · Strahlung · Naturgefahren · Bauprojekte</div></body>`);
   await p.screenshot({ path: 'public/img/og.png' }); await b.close();
   console.log('Grafiken geschrieben');
 })();

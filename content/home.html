@@ -1,11 +1,11 @@
-<section class="hero" id="bestellen">
+<section class="hero hero2" id="bestellen">
   <div class="hero-text">
-    <p class="eyebrow">Standortbericht für Kauf, Miete und Bau</p>
+    <p class="eyebrow">Lagebericht für jede Schweizer Adresse</p>
     <h1>Was diese Adresse ausmacht, bevor Sie unterschreiben.</h1>
-    <p class="lead">Eine Besichtigung zeigt einen Nachmittag. {{BRAND}} zeigt das ganze Jahr und die nächsten Jahre: Sonne an jedem Tag, Lärm, Strahlung, Naturgefahren und welche Bauprojekte in der Umgebung geplant sind. Für jede Adresse in der Schweiz, aus amtlichen Daten.</p>
-    <ul class="ticks"><li>Auf einer Seite: die sieben Themen mit Ampel</li><li>Geplante Projekte: Sachpläne, Grossprojekte, ÖREB</li><li>In wenigen Minuten fertig</li><li>CHF {{PRICE}}, kein Konto, kein Abo</li></ul>
+    <p class="lead">Sonnenstunden an jedem Tag, Lärm, Strahlung, Naturgefahren und geplante Bauprojekte in der Umgebung. {{BRAND}} rechnet den Lagebericht aus amtlichen Daten des Bundes und ordnet jede Zahl ein: gut, mittel oder genauer prüfen.</p>
+    <ul class="ticks"><li>Sieben Themen mit Ampel auf einer Seite</li><li>Sonnenstunden im Vergleich zu einer freien Lage</li><li>Geplante Projekte, ÖREB-Auszug, Mitwirkungen</li><li>PDF in wenigen Minuten, CHF {{PRICE}}</li></ul>
   </div>
-  <form class="order" id="order" autocomplete="off" novalidate aria-label="Bericht bestellen">
+  <form class="order" id="order" autocomplete="off" novalidate aria-label="Lagebericht bestellen">
     <div class="banner" id="testBanner" hidden>Testmodus: Es wird keine Zahlung ausgelöst.</div>
     <label for="addr">Adresse</label>
     <div class="ac">
@@ -19,47 +19,69 @@
     </div>
     <label class="check"><input type="checkbox" id="waiver"><span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a> und verlange, dass der Bericht sofort erstellt wird. Mir ist bekannt, dass damit ein allfälliges Widerrufsrecht erlischt.</span></label>
     <p class="err" id="err" role="alert" hidden></p>
-    <button class="btn" type="submit" id="go">Bericht bestellen · CHF {{PRICE}}</button>
-    <p class="pay">Sichere Zahlung über Stripe. Karte, TWINT und weitere Zahlungsarten.</p>
+    <button class="btn" type="submit" id="go">Lagebericht bestellen · CHF {{PRICE}}</button>
+    <p class="pay">Sichere Zahlung über Stripe: Karte, TWINT, Apple Pay. Kein Konto, kein Abo.</p>
+    <p class="pay"><a href="/tools/lage-check">Erst gratis testen: Lage-Check mit vier Kennzahlen →</a></p>
   </form>
+</section>
+
+<section class="trust" aria-label="Datenquellen">
+  <span>Amtliche Daten von</span><b>swisstopo</b><b>MeteoSchweiz</b><b>BAFU</b><b>BFE</b><b>BAKOM</b><b>ARE</b><b>ÖREB-Kataster</b>
+</section>
+
+<section class="band showcase">
+  <div>
+    <p class="eyebrow">Seite 2 jedes Berichts</p>
+    <h2>Auf einen Blick: sieben Themen, klar eingeordnet</h2>
+    <p class="sub">Keine Wand aus Zahlen. Jedes Thema bekommt eine Ampel, die wichtigste Aussage in einem Satz und eine Skala, die zeigt, wo die Adresse im Vergleich steht. Darunter stehen die nächsten Schritte, zum Beispiel eine laufende Mitwirkung zu einem Bauprojekt.</p>
+    <ul class="themes">
+      <li><svg><use href="/img/icons.svg#i-sun"/></svg><span><b>Sonne und Licht</b>Stunden pro Jahr, verglichen mit einer freien Lage am Ort</span></li>
+      <li><svg><use href="/img/icons.svg#i-noise"/></svg><span><b>Ruhe</b>Strasse, Bahn, Flug gegen die Grenzwerte</span></li>
+      <li><svg><use href="/img/icons.svg#i-crane"/></svg><span><b>Künftige Veränderungen</b>Sachpläne, Grossprojekte, Mitwirkungen</span></li>
+      <li><svg><use href="/img/icons.svg#i-hazard"/></svg><span><b>Naturgefahren</b>Hochwasser, Hangmuren, Radon, Erdbeben</span></li>
+      <li><svg><use href="/img/icons.svg#i-transit"/></svg><span><b>Anbindung</b>ÖV-Güteklasse, Reisezeiten, Glasfaser</span></li>
+      <li><svg><use href="/img/icons.svg#i-radio"/></svg><span><b>Strahlung</b>Hochspannung und Mobilfunk in der Nähe</span></li>
+      <li><svg><use href="/img/icons.svg#i-house"/></svg><span><b>Gebäude und Quartier</b>Baujahr, Heizung, Bauzone, Dichte</span></li>
+    </ul>
+    <p><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">Musterbericht ansehen (PDF)</a></p>
+  </div>
+  <div class="pages">
+    <img src="/img/muster-deckblatt.jpg" alt="Deckblatt eines Lageberichts mit Luftbild, Parzellen und Sonnenstunden" width="900" height="1274" loading="lazy">
+    <img src="/img/muster-auf-einen-blick.jpg" alt="Seite «Auf einen Blick»: sieben Themen mit Ampel und Vergleichsskala" width="900" height="1274" loading="lazy">
+  </div>
 </section>
 
 <section class="band figure">
   <div>
-    <h2>Die Sonne gegen den Horizont gerechnet</h2>
-    <p class="sub">Für 120 Himmelsrichtungen bestimmt {{BRAND}} aus dem Höhenmodell des Bundes, wie hoch Berge und Hügel in den Himmel ragen. Dagegen läuft die Sonnenbahn jedes Tages. Wo die Bahn hinter dem Gelände verschwindet, liegt die Adresse im Schatten.</p>
+    <h2>Sonnenstunden, die man vergleichen kann</h2>
+    <p class="sub">{{BRAND}} rechnet die Sonnenbahn für alle 365 Tage gegen den Horizont aus dem Höhenmodell des Bundes, gegen Gebäude und Bäume im Umkreis von 100 m und gegen das gemessene Wetter. Das Ergebnis steht nicht allein da: Es wird mit einer freien Lage am selben Ort verglichen.</p>
     <ul class="facts">
       <li><b>365 Tage</b><span>erste und letzte Sonne am Standort</span></li>
       <li><b>50 km</b><span>Fernhorizont aus swissALTI3D</span></li>
       <li><b>100 m</b><span>Gebäude und Bäume aus swissSURFACE3D</span></li>
-      <li><b>30 Karten</b><span>mit Wert am Standort und Quelle</span></li>
+      <li><b>1991–2020</b><span>Sonnenschein-Norm von MeteoSchweiz</span></li>
     </ul>
   </div>
-  <figure><img src="/img/beispiel-horizont.svg" alt="Beispielgrafik: Sonnenbahnen am 21. jedes Monats über dem Geländehorizont einer Adresse. Im Dezember verläuft die Bahn am Vormittag hinter dem Berg." width="1000" height="440" loading="lazy"><figcaption>Beispiel aus einem Bericht: Sonnenbahnen am 21. jedes Monats über dem Geländehorizont.</figcaption></figure>
+  <figure><img src="/img/hero.svg" alt="Illustration: Sonnenbahn im Sommer und Winter über einer Adresse" width="640" height="480" loading="lazy"><figcaption>Sommer- und Wintersonne über dem Horizont einer Adresse.</figcaption></figure>
 </section>
 
-<section id="inhalt" class="band">
-  <h2>Sieben Themen, eine Adresse</h2>
-  <p class="sub">Jede Zahl stammt aus einer benannten Quelle des Bundes. Jede Karte ist auf map.geo.admin.ch nachprüfbar.</p>
-  <div class="grid">
-    <article><b>1</b><h3>Besonnung</h3><p>Horizont, Sonnenbahnen, erste und letzte Sonne für jeden Tag, Verlust durch Gelände, Nachbargebäude und Wetter, Wintersonne nach EN 17037, Solarertrag nach Monat.</p></article>
-    <article><b>2</b><h3>Lärm</h3><p>Strassen- und Bahnlärm bei Tag und Nacht im Vergleich mit den Grenzwerten der Lärmschutz-Verordnung, Fluglärmkurven.</p></article>
-    <article><b>3</b><h3>Anbindung</h3><p>Reisezeiten mit Auto und ÖV, nächste Haltestelle, ÖV-Güteklasse, 4G und 5G, Kabel und Glasfaser.</p></article>
-    <article><b>4</b><h3>Quartier</h3><p>Bauzone, Baujahr, Heizung und Flächen aus dem Gebäuderegister, Schutzinventare, Bevölkerungsdichte, Unfälle in der Nähe.</p></article>
-    <article><b>5</b><h3>Strahlungsquellen</h3><p>Distanz zu Mobilfunkantennen, Rundfunksendern und Hochspannungsleitungen, Notfallschutzzonen.</p></article>
-    <article><b>6</b><h3>Gefahren</h3><p>Erdbebenzone, Radon, Lawinen, Hangmuren, Oberflächenabfluss bei Starkregen und Überschwemmung.</p></article>
-    <article><b>7</b><h3>Planungen und Projekte</h3><p>Was sich verändern wird: Sachpläne des Bundes für Leitungen, Strassen, Bahn, Flugplätze und Militär, grosse Netzprojekte in der Gemeinde mit laufenden Mitwirkungen, Link zum amtlichen ÖREB-Auszug des Grundstücks.</p></article>
+<section class="band tools" id="tools">
+  <h2>Gratis-Tools</h2>
+  <p class="sub">Schnelle Antworten ohne Bestellung.</p>
+  <div class="cards">
+    <a class="card tool" href="/tools/lage-check"><svg><use href="/img/icons.svg#i-check"/></svg><h3>Lage-Check gratis</h3><p>Strassenlärm, ÖV-Güteklasse, Radon und Distanz zur nächsten Hochspannungsleitung für jede Adresse, in Sekunden.</p><span>Adresse prüfen →</span></a>
+    <a class="card tool" href="/tools/hypothekenrechner"><svg><use href="/img/icons.svg#i-calc"/></svg><h3>Hypothekenrechner und Tragbarkeit</h3><p>Eigenkapital, Belehnung und Tragbarkeit nach den Regeln der Schweizer Banken, mit Zinskosten pro Monat.</p><span>Jetzt rechnen →</span></a>
+    <a class="card tool" href="/tools/sonnenstand"><svg><use href="/img/icons.svg#i-compass"/></svg><h3>Sonnenstand und Tageslänge</h3><p>Sonnenaufgang, Sonnenuntergang, Sonnenhöhe und Himmelsrichtung für jeden Ort und jedes Datum in der Schweiz.</p><span>Sonnenstand berechnen →</span></a>
   </div>
-  <p class="center"><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">Musterbericht ansehen (PDF)</a></p>
 </section>
 
 <section class="band who">
-  <h2>Für wen sich der Bericht lohnt</h2>
+  <h2>Für wen sich der Lagebericht lohnt</h2>
   <div class="grid">
-    <article><h3>Käuferinnen und Käufer</h3><p>Die Lage lässt sich nicht renovieren. Prüfen Sie Wintersonne, Lärm und Gefahren, bevor Sie ein Angebot abgeben, und bringen Sie belegte Punkte in die Preisverhandlung.</p></article>
-    <article><h3>Mieterinnen und Mieter</h3><p>Ob die Wohnung im Dezember Sonne hat, sehen Sie im Inserat nicht. Im Bericht steht es auf die Minute.</p></article>
-    <article><h3>Bauherrschaft und Planung</h3><p>Horizonttabelle in 5°-Schritten als Eingabe für Solarsimulationen, Einstrahlung für Dach und Fassade nach Monat.</p></article>
-    <article><h3>Makler, Banken, Schätzer</h3><p>Berichte unter eigenem Logo, Paketpreise, Sammelbestellung und API. <a href="/firmen">Angebot für Firmen</a></p></article>
+    <article><h3>Käuferinnen und Käufer</h3><p>Die Lage lässt sich nicht renovieren. Prüfen Sie Wintersonne, Lärm, Gefahren und geplante Projekte, bevor Sie ein Angebot abgeben, und verhandeln Sie mit belegten Punkten.</p></article>
+    <article><h3>Mieterinnen und Mieter</h3><p>Ob die Wohnung im Dezember Sonne hat und wie laut die Strasse nachts ist, steht in keinem Inserat. Im Bericht steht es.</p></article>
+    <article><h3>Bauherrschaft und Planung</h3><p>Horizonttabelle für Solarsimulationen, Einstrahlung für Dach und Fassade nach Monat, ÖREB-Auszug und Sachpläne im Umkreis.</p></article>
+    <article><h3>Makler, Banken, Schätzer</h3><p>Berichte unter eigenem Logo, Paketpreise, Sammelbestellung und API für die eigene Software. <a href="/firmen">Angebot für Firmen</a></p></article>
   </div>
 </section>
 
@@ -72,9 +94,9 @@
   </ol>
 </section>
 
-<section class="band">
-  <h2>Ratgeber</h2>
-  <p class="sub">Was die Zahlen bedeuten und worauf Sie achten sollten.</p>
+<section class="band" id="wissen">
+  <h2>Wissen rund um die Lage</h2>
+  <p class="sub">Was die Zahlen bedeuten und worauf Sie vor Kauf oder Miete achten sollten.</p>
   <div class="cards">{{ARTICLES}}</div>
 </section>
 
