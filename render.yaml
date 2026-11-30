@@ -1,0 +1,42 @@
+# Render Blueprint: Dashboard > New > Blueprint > dieses Repo waehlen
+services:
+  - type: web
+    name: hellwert
+    runtime: docker
+    plan: starter          # Disk benoetigt einen bezahlten Plan
+    region: frankfurt
+    autoDeploy: true       # jeder Push auf main deployt neu
+    healthCheckPath: /healthz
+    disk:
+      name: hellwert-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /app/data
+      - key: BASE_URL
+        sync: false        # z.B. https://hellwert.onrender.com oder eigene Domain
+      - key: BRAND_NAME
+        value: Hellwert
+      - key: BRAND_DOMAIN
+        sync: false
+      - key: COMPANY_NAME
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: PRICE_RAPPEN
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false        # zuerst sk_test_...
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false

@@ -1,0 +1,85 @@
+<section class="hero" id="bestellen">
+  <div class="hero-text">
+    <p class="eyebrow">Standortbericht für Kauf, Miete und Bau</p>
+    <h1>Wie viel Sonne hat diese Adresse wirklich?</h1>
+    <p class="lead">Eine Besichtigung zeigt einen Nachmittag. {{BRAND}} rechnet das ganze Jahr: Sonnenstunden für jeden Tag, dazu Lärm, Anbindung, Quartier, Strahlungsquellen und Naturgefahren. Für jede Adresse in der Schweiz, aus den amtlichen Geodaten des Bundes.</p>
+    <ul class="ticks"><li>Rund 30 Seiten PDF</li><li>In wenigen Minuten fertig</li><li>CHF {{PRICE}}, kein Konto, kein Abo</li></ul>
+  </div>
+  <form class="order" id="order" autocomplete="off" novalidate aria-label="Bericht bestellen">
+    <div class="banner" id="testBanner" hidden>Testmodus: Es wird keine Zahlung ausgelöst.</div>
+    <label for="addr">Adresse</label>
+    <div class="ac">
+      <input id="addr" type="text" placeholder="Strasse, Nummer, Ort" aria-autocomplete="list" aria-controls="sugg" required>
+      <ul id="sugg" role="listbox" hidden></ul>
+    </div>
+    <p class="hint" id="picked" hidden></p>
+    <div class="row">
+      <div><label for="floor">Stockwerk</label><select id="floor"><option>EG</option><option selected>1. OG</option><option>2. OG</option><option>3. OG</option><option>4. OG</option><option>5. OG</option></select></div>
+      <div><label for="email">E-Mail <span class="opt">für den Versand</span></label><input id="email" type="email" placeholder="name@beispiel.ch"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="waiver"><span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a> und verlange, dass der Bericht sofort erstellt wird. Mir ist bekannt, dass damit ein allfälliges Widerrufsrecht erlischt.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Bericht bestellen · CHF {{PRICE}}</button>
+    <p class="pay">Sichere Zahlung über Stripe. Karte, TWINT und weitere Zahlungsarten.</p>
+  </form>
+</section>
+
+<section class="band figure">
+  <div>
+    <h2>Die Sonne gegen den Horizont gerechnet</h2>
+    <p class="sub">Für 120 Himmelsrichtungen bestimmt {{BRAND}} aus dem Höhenmodell des Bundes, wie hoch Berge und Hügel in den Himmel ragen. Dagegen läuft die Sonnenbahn jedes Tages. Wo die Bahn hinter dem Gelände verschwindet, liegt die Adresse im Schatten.</p>
+    <ul class="facts">
+      <li><b>365 Tage</b><span>erste und letzte Sonne am Standort</span></li>
+      <li><b>50 km</b><span>Fernhorizont aus swissALTI3D</span></li>
+      <li><b>100 m</b><span>Gebäude und Bäume aus swissSURFACE3D</span></li>
+      <li><b>30 Karten</b><span>mit Wert am Standort und Quelle</span></li>
+    </ul>
+  </div>
+  <figure><img src="/img/beispiel-horizont.svg" alt="Beispielgrafik: Sonnenbahnen am 21. jedes Monats über dem Geländehorizont einer Adresse. Im Dezember verläuft die Bahn am Vormittag hinter dem Berg." width="1000" height="440" loading="lazy"><figcaption>Beispiel aus einem Bericht: Sonnenbahnen am 21. jedes Monats über dem Geländehorizont.</figcaption></figure>
+</section>
+
+<section id="inhalt" class="band">
+  <h2>Sechs Kapitel, eine Adresse</h2>
+  <p class="sub">Jede Zahl stammt aus einer benannten Quelle des Bundes. Jede Karte ist auf map.geo.admin.ch nachprüfbar.</p>
+  <div class="grid">
+    <article><b>1</b><h3>Besonnung</h3><p>Horizont, Sonnenbahnen, erste und letzte Sonne für jeden Tag, Verlust durch Gelände, Nachbargebäude und Wetter, Wintersonne nach EN 17037, Solarertrag nach Monat.</p></article>
+    <article><b>2</b><h3>Lärm</h3><p>Strassen- und Bahnlärm bei Tag und Nacht im Vergleich mit den Grenzwerten der Lärmschutz-Verordnung, Fluglärmkurven.</p></article>
+    <article><b>3</b><h3>Anbindung</h3><p>Reisezeiten mit Auto und ÖV, nächste Haltestelle, ÖV-Güteklasse, 4G und 5G, Kabel und Glasfaser.</p></article>
+    <article><b>4</b><h3>Quartier</h3><p>Bauzone, Baujahr, Heizung und Flächen aus dem Gebäuderegister, Schutzinventare, Bevölkerungsdichte, Unfälle in der Nähe.</p></article>
+    <article><b>5</b><h3>Strahlungsquellen</h3><p>Distanz zu Mobilfunkantennen, Rundfunksendern und Hochspannungsleitungen, Notfallschutzzonen.</p></article>
+    <article><b>6</b><h3>Gefahren</h3><p>Erdbebenzone, Radon, Lawinen, Hangmuren, Oberflächenabfluss bei Starkregen und Überschwemmung.</p></article>
+  </div>
+  <p class="center"><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">Musterbericht ansehen (PDF)</a></p>
+</section>
+
+<section class="band who">
+  <h2>Für wen sich der Bericht lohnt</h2>
+  <div class="grid">
+    <article><h3>Käuferinnen und Käufer</h3><p>Die Lage lässt sich nicht renovieren. Prüfen Sie Wintersonne, Lärm und Gefahren, bevor Sie ein Angebot abgeben, und bringen Sie belegte Punkte in die Preisverhandlung.</p></article>
+    <article><h3>Mieterinnen und Mieter</h3><p>Ob die Wohnung im Dezember Sonne hat, sehen Sie im Inserat nicht. Im Bericht steht es auf die Minute.</p></article>
+    <article><h3>Bauherrschaft und Planung</h3><p>Horizonttabelle in 5°-Schritten als Eingabe für Solarsimulationen, Einstrahlung für Dach und Fassade nach Monat.</p></article>
+    <article><h3>Makler und Verkäufer</h3><p>Ein neutraler Bericht aus amtlichen Daten beantwortet die Fragen der Interessenten, bevor sie gestellt werden.</p></article>
+  </div>
+</section>
+
+<section id="ablauf" class="steps">
+  <h2>So läuft es ab</h2>
+  <ol>
+    <li><h3>Adresse wählen</h3><p>Tippen Sie die Adresse ein und wählen Sie den Treffer aus dem amtlichen Verzeichnis. Das Stockwerk bestimmt die Augenhöhe für die Sonnenrechnung.</p></li>
+    <li><h3>Bezahlen</h3><p>Die Zahlung läuft über Stripe. Wir sehen und speichern keine Kartendaten.</p></li>
+    <li><h3>Bericht herunterladen</h3><p>Der Bericht wird direkt nach der Zahlung berechnet. Sie laden ihn im Browser herunter und erhalten ihn zusätzlich per E-Mail.</p></li>
+  </ol>
+</section>
+
+<section class="band">
+  <h2>Ratgeber</h2>
+  <p class="sub">Was die Zahlen bedeuten und worauf Sie achten sollten.</p>
+  <div class="cards">{{ARTICLES}}</div>
+</section>
+
+<section id="fragen" class="faq">
+  <h2>Häufige Fragen</h2>
+  {{FAQ}}
+  <p class="small">Weitere Fragen: <a href="mailto:{{MAIL}}">{{MAIL}}</a>. Kann ein Bericht aus technischen Gründen nicht geliefert werden, erstatten wir den Betrag.</p>
+</section>
+<script src="/app.js" defer></script>

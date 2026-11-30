@@ -1,0 +1,54 @@
+<article class="prose">
+<nav class="crumbs" aria-label="Brotkrumen"><a href="/">Start</a> › Methodik</nav>
+<h1>Methodik und Datenquellen</h1>
+<p class="lead">{{BRAND}} rechnet ausschliesslich mit öffentlich zugänglichen Geodaten des Bundes. Diese Seite legt offen, wie die Zahlen im Bericht entstehen und wo ihre Grenzen liegen. Stand: {{UPDATED}}.</p>
+
+<h2>Besonnung</h2>
+<h3>Geländehorizont</h3>
+<p>Vom Standort aus werden in 120 Richtungen (alle 3°) je zwei Höhenprofile aus dem digitalen Höhenmodell swissALTI3D gezogen: auf den ersten 2.5 km im 20-Meter-Raster, danach bis 50 km im 250-Meter-Raster. Zwischen den Richtungen wird linear interpoliert. Für jeden Profilpunkt wird der Höhenwinkel über der Augenhöhe berechnet, korrigiert um Erdkrümmung und Standardrefraktion. Der grösste Winkel je Richtung ist der Horizont.</p>
+<h3>Nahe Objekte</h3>
+<p>Gebäude, Bäume und Mauern im Umkreis von 100 m stammen aus dem Oberflächenmodell swissSURFACE3D (0.5 m Raster). Berücksichtigt wird alles, was mindestens 3 m über dem Boden liegt. Das Gebäude am Standort selbst wird ausgenommen.</p>
+<h3>Sonnenstand</h3>
+<p>Der Sonnenstand folgt dem Algorithmus der NOAA mit atmosphärischer Refraktion. Für jeden der 365 Tage wird im 2-Minuten-Raster geprüft, ob die Sonne über dem Horizont der jeweiligen Richtung steht. Daraus ergeben sich erste und letzte Sonne, Sonnenstunden pro Tag und die Jahressumme. Alle Zeiten sind in Normalzeit (MEZ) angegeben.</p>
+<h3>Augenhöhe</h3>
+<p>Das gewählte Stockwerk legt die Augenhöhe fest: 1.6 m im Erdgeschoss, plus 3 m je Obergeschoss.</p>
+<h3>Wetter</h3>
+<p>Der Schritt von der möglichen zur erwarteten Sonnenscheindauer beruht auf Messungen: Verwendet werden die homogenen Monatssummen der Sonnenscheindauer 1991–2020 der nächstgelegenen Station des Schweizer Klimamessnetzes (NBCN) aus den offenen Daten von MeteoSchweiz. Für jeden Monat wird das Mittel der 30 gemessenen Jahre durch die astronomisch mögliche Dauer am Ort der Station geteilt. Dieser Anteil wird auf die an der Adresse sichtbare Sonne angewendet. Station, Distanz und Jahresnorm stehen im Bericht. Liegt die Adresse deutlich höher oder tiefer als die Station, weicht der Nebelanteil ab. Es ist ein statistisches Mittel, keine Prognose.</p>
+<h3>Datenprotokoll</h3>
+<p>Jeder Bericht enthält ein Datenprotokoll: für jede Kennzahl den Rohwert, den Datensatz, die Art der Abfrage und den Abrufzeitpunkt, mit Link auf die ausgeführte Abfrage. Zusätzlich lassen sich alle Rohdaten als JSON herunterladen. Es werden keine Werte geschätzt oder ergänzt: Liefert eine Quelle nichts, steht im Bericht «kein Wert».</p>
+<h3>Einordnung nach EN 17037</h3>
+<p>Die Norm EN 17037 «Tageslicht in Gebäuden» empfiehlt für einen Hauptwohnraum mindestens 1.5 Stunden direkte Sonne an einem Tag zwischen 1. Februar und 21. März. 3 Stunden gelten als mittleres, 4 Stunden als hohes Niveau. Der Bericht weist den Wert für den 21. Februar aus.</p>
+
+<h2>Datenquellen der weiteren Kapitel</h2>
+<table>
+<thead><tr><th>Thema</th><th>Datensatz</th><th>Herausgeber</th></tr></thead>
+<tbody>
+<tr><td>Sonnenscheindauer</td><td>Klimamessnetz NBCN, homogene Monatsreihen</td><td>MeteoSchweiz</td></tr>
+<tr><td>Solare Einstrahlung, PV-Ertrag</td><td>Solare Einstrahlung 30° und 90° Süd</td><td>Bundesamt für Energie</td></tr>
+<tr><td>Strassen- und Bahnlärm</td><td>Lärmdatenbank sonBASE, Tag und Nacht</td><td>Bundesamt für Umwelt</td></tr>
+<tr><td>Fluglärm</td><td>Lärmbelastungskataster der Zivilflugplätze</td><td>Bundesamt für Zivilluftfahrt</td></tr>
+<tr><td>Reisezeiten, ÖV-Güteklassen, Bauzonen</td><td>Nationales Personenverkehrsmodell, Güteklassen, harmonisierte Bauzonen</td><td>Bundesamt für Raumentwicklung</td></tr>
+<tr><td>Haltestellen</td><td>Haltestellen des öffentlichen Verkehrs</td><td>Bundesamt für Verkehr</td></tr>
+<tr><td>Mobilfunk, Breitband, Antennen, Sender</td><td>Breitbandatlas, Standorte von Sendeanlagen</td><td>Bundesamt für Kommunikation</td></tr>
+<tr><td>Gebäude</td><td>Eidg. Gebäude- und Wohnungsregister</td><td>Bundesamt für Statistik</td></tr>
+<tr><td>Bevölkerung</td><td>Statistik der Bevölkerung und Haushalte, Hektarraster</td><td>Bundesamt für Statistik</td></tr>
+<tr><td>Unfälle</td><td>Strassenverkehrsunfälle mit Personenschaden</td><td>Bundesamt für Strassen</td></tr>
+<tr><td>Schutzinventare</td><td>BLN, ISOS, KGS</td><td>BAFU, Bundesamt für Kultur, BABS</td></tr>
+<tr><td>Hochspannung</td><td>Elektrische Anlagen über 36 kV</td><td>Bundesamt für Energie</td></tr>
+<tr><td>Notfallschutz</td><td>Zonenpläne um Kernanlagen</td><td>ENSI</td></tr>
+<tr><td>Erdbeben, Lawinen, Hangmuren, Wasser</td><td>Erdbebenzonen SIA 261, SilvaProtect-CH, Oberflächenabfluss, Aquaprotect</td><td>Bundesamt für Umwelt</td></tr>
+<tr><td>Radon</td><td>Radonkarte</td><td>Bundesamt für Gesundheit</td></tr>
+</tbody>
+</table>
+<p>Alle Daten werden bei der Erstellung jedes Berichts frisch über die Geodienste von geo.admin.ch abgerufen. Rasterdaten (Lärm, Mobilfunk, Breitband, Erdbebenzone, Lawinen, Hangmuren, Hochwasser, Oberflächenabfluss) werden an der Rasterzelle des Adresspunkts gelesen. Karten: © swisstopo.</p>
+
+<h2>Grenzen</h2>
+<ul>
+<li>Berge jenseits der Landesgrenze sind im Schweizer Höhenmodell nicht enthalten. In Grenzlagen kann der Fernhorizont deshalb zu tief ausfallen.</li>
+<li>Bäume werden als undurchlässig gerechnet. Laubbäume lassen im Winter Licht durch; der ausgewiesene Verlust durch nahe Objekte ist eine obere Schätzung.</li>
+<li>Geplante Bauten und Veränderungen nach dem Datenstand sind nicht berücksichtigt.</li>
+<li>Die Gefahrenkarten des Bundes sind Übersichten. Verbindlich ist die Gefahrenkarte des Kantons oder der Gemeinde.</li>
+<li>Lärmwerte sind Modellwerte im Freien, keine Messung am Gebäude.</li>
+</ul>
+<p>Der Bericht ist eine modellbasierte Schätzung zur allgemeinen Information. Er ist kein Gutachten und ersetzt weder die Besichtigung noch die Auskunft von Gemeinde, Kanton oder Fachpersonen.</p>
+</article>

@@ -1,0 +1,25 @@
+{
+  "name": "standortreport",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standortbericht fuer Schweizer Adressen (Besonnung, Laerm, Anbindung, Quartier, Strahlungsquellen, Gefahren) mit Stripe Checkout",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "MOCK_GEO=1 ALLOW_TEST_CHECKOUT=1 node server.js",
+    "check-layers": "node scripts/check-layers.js",
+    "probe": "node scripts/probe.js",
+    "sample": "node scripts/sample.js",
+    "assets": "node scripts/assets.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "geotiff": "^2.1.3",
+    "nodemailer": "^6.10.1",
+    "playwright": "1.63.0",
+    "stripe": "^17.7.0"
+  }
+}

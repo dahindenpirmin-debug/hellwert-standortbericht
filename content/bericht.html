@@ -1,0 +1,36 @@
+<div class="status"><div class="card">
+  <h1 id="title">Ihr Bericht wird vorbereitet</h1>
+  <p id="addr"></p>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <p id="step" aria-live="polite">Zahlung wird geprüft …</p>
+  <p id="actions" hidden><a class="btn" id="dl" href="#">Bericht herunterladen (PDF)</a> <a class="btn ghost" id="dj" href="#">Rohdaten (JSON)</a></p>
+  <p id="mail" class="small" hidden></p>
+  <p class="small">Speichern Sie diese Seite als Lesezeichen: Über diesen Link bleibt der Bericht abrufbar.</p>
+</div></div>
+<script>
+(function () {
+  const id = location.pathname.split('/').pop(), $ = i => document.getElementById(i);
+  let tries = 0;
+  async function poll() {
+    let o; try { o = await fetch('/api/order/' + id).then(r => r.json()); } catch { return setTimeout(poll, 3000); }
+    if (o.error) { $('title').textContent = 'Bestellung nicht gefunden'; $('step').textContent = ''; $('bar').hidden = true; return; }
+    $('addr').textContent = o.label + ' · ' + o.floor;
+    if (o.status === 'ready') {
+      $('title').textContent = 'Ihr Bericht ist fertig'; $('fill').style.width = '100%'; $('step').textContent = '';
+      $('dl').href = '/api/order/' + id + '/pdf'; $('dj').href = '/api/order/' + id + '/data'; $('actions').hidden = false;
+      if (o.mailed) { $('mail').textContent = 'Zusätzlich gesendet an ' + o.email + '.'; $('mail').hidden = false; }
+      return;
+    }
+    if (o.status === 'failed') {
+      $('title').textContent = 'Der Bericht konnte nicht erstellt werden';
+      $('step').innerHTML = 'Die Geodienste des Bundes haben nicht geantwortet. <a href="#" id="retry">Erneut versuchen</a> oder schreiben Sie uns, wir erstatten den Betrag.';
+      $('retry').onclick = async e => { e.preventDefault(); await fetch('/api/order/' + id + '/retry', { method: 'POST' }); $('title').textContent = 'Ihr Bericht wird erstellt'; poll(); };
+      return;
+    }
+    if (!o.paid) { $('step').textContent = ++tries > 40 ? 'Die Zahlung ist noch nicht bestätigt. Bei TWINT und Banküberweisung kann das einige Minuten dauern.' : 'Zahlung wird geprüft …'; }
+    else { $('title').textContent = 'Ihr Bericht wird erstellt'; $('fill').style.width = Math.max(4, o.progress) + '%'; $('step').textContent = (o.step || 'Start') + ' …'; }
+    setTimeout(poll, o.paid ? 1500 : 3000);
+  }
+  poll();
+})();
+</script>
