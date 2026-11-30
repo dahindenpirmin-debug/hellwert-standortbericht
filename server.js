@@ -100,7 +100,7 @@ app.post('/api/checkout', limit(10, 600000), async (req, res) => {
     const s = await stripe.checkout.sessions.create({
       mode: 'payment', locale: lang, client_reference_id: o.id, metadata: { orderId: o.id },
       integration_identifier: FLOW.single,
-      managed_payments: { enabled: false },   // HEMAPI AG verkauft selbst (kein Merchant of Record, kein 3.5%-Aufschlag)
+      managed_payments: { enabled: false }, adaptive_pricing: { enabled: false }, // nur CHF, keine Fremdwaehrung   // HEMAPI AG verkauft selbst (kein Merchant of Record, kein 3.5%-Aufschlag)
       customer_email: email || undefined,
       // Beleg als Rechnungs-PDF (Firmen brauchen ihn fuer die Spesen/Buchhaltung)
       invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: Standortbericht ${o.label}`, metadata: { orderId: o.id },
@@ -202,7 +202,7 @@ async function packageCheckout(a, pkgId, pay = 'card', billing = {}) {
   }
   if (pay === 'invoice') return packageInvoice(a, pkg, billing);
   const s = await stripe.checkout.sessions.create({
-    mode: 'payment', locale: 'de', customer_email: a.email, client_reference_id: a.token, integration_identifier: FLOW.pkg, managed_payments: { enabled: false },
+    mode: 'payment', locale: 'de', customer_email: a.email, client_reference_id: a.token, integration_identifier: FLOW.pkg, managed_payments: { enabled: false }, adaptive_pricing: { enabled: false }, // nur CHF, keine Fremdwaehrung
     metadata: { accountId: a.token, pkg: pkg.id }, invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: ${pkg.credits} Standortberichte für ${a.company}`, metadata: { accountId: a.token } } },
     line_items: [{ quantity: 1, price_data: { currency: cfg.currency, unit_amount: pkg.priceRappen,
       product_data: { name: `${cfg.brand} – Paket ${pkg.credits} Berichte`, description: `White-Label, Sammelbestellung, API · CHF ${(pkg.priceRappen / 100 / pkg.credits).toFixed(2)} pro Bericht` } } }],
