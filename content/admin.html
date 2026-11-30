@@ -8,6 +8,12 @@
   </form>
   <p class="hint" id="cnt"></p>
   <p class="hint"><a href="#" id="tm">Testmail senden</a> <span id="tmmsg"></span></p>
+  <form id="trf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0 16px">
+    <label style="flex:2;min-width:240px">Testbericht ohne Zahlung: Adresse<input name="address" placeholder="z.B. Dorfstrasse 1, Baar" required></label>
+    <label style="width:110px">Stockwerk<select name="floor"><option>EG</option><option>1. OG</option><option>2. OG</option><option>3. OG</option></select></label>
+    <label style="flex:1;min-width:200px">E-Mail (optional)<input name="email" type="email" placeholder="Bericht per Mail senden"></label>
+    <button class="btn small" type="submit">Testbericht erstellen</button> <span id="trmsg" class="hint"></span>
+  </form>
   <p class="err" id="err" role="alert" hidden></p>
   <div class="tbl"><table id="tbl"></table></div>
 
@@ -85,6 +91,9 @@
   $('tm').onclick = async e => { e.preventDefault(); const to = prompt('Testmail senden an:'); if (!to) return; $('tmmsg').textContent = 'wird gesendet …';
     try { await post('/admin/api/testmail', { email: to }); $('tmmsg').textContent = 'Gesendet an ' + to + '. Bitte Posteingang prüfen.'; } catch (x) { $('tmmsg').textContent = x.message; } };
   $('sf').addEventListener('submit', e => { e.preventDefault(); load(); });
+  $('trf').addEventListener('submit', async e => { e.preventDefault(); const f = new FormData(e.target); $('trmsg').textContent = 'wird gestartet …';
+    try { const j = await post('/admin/api/testreport', Object.fromEntries(f)); $('trmsg').textContent = `Gestartet: ${j.label}. Der Bericht erscheint in 2–4 Minuten oben in der Liste (Status «fertig»), dann «PDF» klicken.`; setTimeout(load, 2000); setTimeout(load, 120000); setTimeout(load, 240000); }
+    catch (x) { $('trmsg').textContent = x.message; } });
   load();
   async function loadP() {
     const j = await (await fetch('/admin/api/partners')).json();
