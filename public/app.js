@@ -1,3 +1,6 @@
+// Empfehlungscode aus ?p=CODE fuer 30 Tage merken (nur im Browser, fuer die Provision des Partners)
+(function () { try { const p = new URLSearchParams(location.search).get('p'); if (p && /^[A-Za-z0-9-]{3,24}$/.test(p)) localStorage.setItem('lb-partner', JSON.stringify({ c: p, t: Date.now() })); } catch (e) { /* */ } })();
+function partnerCode() { try { const x = JSON.parse(localStorage.getItem('lb-partner') || 'null'); return x && Date.now() - x.t < 30 * 864e5 ? x.c : undefined; } catch (e) { return undefined; } }
 (async function () {
   const $ = id => document.getElementById(id);
   const lang = (document.documentElement.lang || 'de').slice(0, 2);
@@ -43,7 +46,7 @@
     const btn = $('go'); btn.disabled = true;
     try {
       const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: picked.label, E: picked.E, N: picked.N, floor: $('floor').value, email: $('email').value.trim(), waiver: true, lang }) });
+        body: JSON.stringify({ label: picked.label, E: picked.E, N: picked.N, floor: $('floor').value, email: $('email').value.trim(), waiver: true, lang, partner: partnerCode() }) });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || T.error);
       location.href = d.url;

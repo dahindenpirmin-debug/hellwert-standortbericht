@@ -13,6 +13,17 @@
 
   <h2 style="margin-top:34px">Firmenkonten</h2>
   <div class="tbl"><table id="acc"></table></div>
+
+  <h2 style="margin-top:34px">Empfehlungspartner</h2>
+  <p class="hint" id="pinfo"></p>
+  <form id="pf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0">
+    <input id="pcode" placeholder="Code, z.B. MUSTER-IMMO" style="padding:9px;border:1px solid #c5ccd4;border-radius:8px">
+    <input id="pname" placeholder="Name / Firma" style="padding:9px;border:1px solid #c5ccd4;border-radius:8px">
+    <input id="pmail" placeholder="E-Mail" style="padding:9px;border:1px solid #c5ccd4;border-radius:8px">
+    <input id="prate" type="number" min="0" max="50" placeholder="Provision %" style="width:110px;padding:9px;border:1px solid #c5ccd4;border-radius:8px">
+    <button class="btn small" type="submit">Partner anlegen</button>
+  </form>
+  <div class="tbl"><table id="par"></table></div>
 </section>
 <style>
 .adm h1 { margin: 4px 0 14px } #sf { display: flex; gap: 10px; align-items: end; flex-wrap: wrap } #sf input { width: 100%; font: inherit; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; box-sizing: border-box } #sf .btn { width: auto; margin: 0 } .adm .tbl { overflow-x: auto } .adm table { width: 100%; border-collapse: collapse; font-size: 14px }
@@ -54,6 +65,17 @@
     try { await post('/admin/api/testmail', { email: to }); $('tmmsg').textContent = 'Gesendet an ' + to + '. Bitte Posteingang prüfen.'; } catch (x) { $('tmmsg').textContent = x.message; } };
   $('sf').addEventListener('submit', e => { e.preventDefault(); load(); });
   load();
+  async function loadP() {
+    const j = await (await fetch('/admin/api/partners')).json();
+    $('pinfo').textContent = (j.enabled ? 'Partnerprogramm aktiv (Seite /partner sichtbar).' : 'Partnerprogramm noch nicht öffentlich (PARTNER_PROGRAM=1 in Render setzen). Codes funktionieren trotzdem.') + ' Partnerlink: ' + j.base + '/?p=CODE';
+    $('par').innerHTML = '<tr><th>Code</th><th>Partner</th><th>Provision</th><th>Bezahlte Berichte</th><th>Umsatz</th><th>Provision CHF</th><th>Pro Monat</th><th></th></tr>' + (j.partners.map(p => `<tr><td><b>${esc(p.code)}</b>${p.active ? '' : '<div class="bad">inaktiv</div>'}</td><td>${esc(p.name)}<div class="mut">${esc(p.email)}</div></td><td>${p.rate} %</td><td>${p.orders}</td><td>${p.revenue.toFixed(2)}</td><td>${p.commission.toFixed(2)}</td><td class="mut">${Object.entries(p.months).sort().reverse().map(([m, n]) => m + ': ' + n).join('<br>') || '–'}</td><td class="act"><button data-c="${esc(p.code)}" data-on="${p.active ? 0 : 1}">${p.active ? 'Deaktivieren' : 'Aktivieren'}</button><button data-copy="${esc(j.base + '/?p=' + p.code)}">Link kopieren</button></td></tr>`).join('') || '<tr><td colspan="8">Noch keine Partner.</td></tr>');
+  }
+  $('pf').addEventListener('submit', async e => { e.preventDefault(); err('');
+    try { await post('/admin/api/partners', { code: $('pcode').value, name: $('pname').value, email: $('pmail').value, rate: $('prate').value }); $('pf').reset(); loadP(); } catch (x) { err(x.message); } });
+  $('par').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.copy) { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Kopiert'; return; }
+    try { await post(`/admin/api/partners/${b.dataset.c}/active`, { active: b.dataset.on === '1' }); loadP(); } catch (x) { err(x.message); } });
+  loadP();
   fetch('/admin/api/accounts').then(r => r.json()).then(a => {
     $('acc').innerHTML = '<tr><th>Eröffnet</th><th>Firma</th><th>E-Mail</th><th>Guthaben</th><th>Berichte</th><th>Käufe</th><th></th></tr>' + (a.map(x => `<tr><td>${d(x.createdAt)}</td><td>${esc(x.company)}</td><td>${esc(x.email)}</td><td>${x.credits}${x.pendingInvoice ? '<div class="mut">Rechnung offen</div>' : ''}</td><td>${x.orders}</td><td>${x.purchases}</td><td class="act"><a href="/firma/${x.token}" target="_blank" rel="noopener">Portal öffnen</a></td></tr>`).join('') || '<tr><td colspan="7">Noch keine Firmenkonten.</td></tr>');
   });

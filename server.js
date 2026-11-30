@@ -90,7 +90,8 @@ app.post('/api/checkout', limit(10, 600000), async (req, res) => {
   if (!(floor in FLOORS)) return res.status(400).json({ error: 'Ungültiges Stockwerk.' });
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'E-Mail-Adresse ungültig.' });
   if (waiver !== true) return res.status(400).json({ error: M.waiver });
-  const o = orders.create({ label: label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +E, N: +N, floor, email: email || null, lang, waiverAt: new Date().toISOString() });
+  const pt = req.body?.partner ? require('./lib/partners').get(req.body.partner) : null;
+  const o = orders.create({ label: label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +E, N: +N, floor, email: email || null, lang, waiverAt: new Date().toISOString(), ...(pt && pt.active ? { partner: pt.code } : {}) });
   const url = `${cfg.baseUrl}${lang === 'de' ? '' : '/' + lang}/bericht/${o.id}`;
   if (!stripe) {
     if (!cfg.allowTestCheckout) return res.status(503).json({ error: M.payOff });
@@ -329,7 +330,11 @@ app.use('/admin', require('./lib/admin').router);
 // taeglich: Berichte aelter als 12 Monate loeschen (Datenschutzerklaerung)
 setInterval(() => { try { orders.purgeOld(); } catch (e) { console.error('Aufraeumen', e.message); } }, 864e5).unref();
 setTimeout(() => { try { orders.purgeOld(); } catch { /* */ } }, 60e3).unref();
+app.get('/api/gemeinden', (req, res) => { const l = ['fr', 'it', 'en'].includes(req.query.l) ? req.query.l : 'de'; res.set('Cache-Control', 'public, max-age=86400').json(require('./lib/gemeinden').searchList(l)); });
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(site.sitemap()));
+const indexnow = require('./lib/indexnow');
+app.get(`/${indexnow.KEY}.txt`, (req, res) => res.type('text/plain').send(indexnow.KEY));
+setTimeout(() => indexnow.submit([...site.sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])).catch(e => console.error('IndexNow', e.message)), 90e3).unref();
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(site.robots()));
 app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').send(site.llms()));
 app.use(express.static(pub, { maxAge: '7d' }));
