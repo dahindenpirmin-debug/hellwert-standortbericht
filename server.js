@@ -1,7 +1,7 @@
 'use strict';
 const express = require('express'), path = require('path'), fs = require('fs');
 const cfg = require('./lib/config'), geo = require('./lib/geo'), orders = require('./lib/orders');
-const { fulfil } = require('./lib/fulfil'), { FLOORS } = require('./lib/analyze');
+const { fulfil } = require('./lib/fulfil'), { FLOORS } = require('./lib/analyze'), accounts = require('./lib/accounts');
 const stripe = cfg.stripeSecretKey ? require('stripe')(cfg.stripeSecretKey) : null;
 const ascii = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '');
 const app = express();
@@ -11,6 +11,10 @@ app.set('trust proxy', 1);
 if (!stripe && !cfg.allowTestCheckout) console.warn('WARNUNG: STRIPE_SECRET_KEY fehlt – Bestellungen sind nicht möglich.');
 if (cfg.allowTestCheckout) console.warn('WARNUNG: ALLOW_TEST_CHECKOUT=1 – Berichte werden OHNE Zahlung ausgeliefert. Nicht in Produktion verwenden.');
 
+function creditPackage(token, pkgId, ref) {
+  const pkg = cfg.packages.find(p => p.id === pkgId); if (!pkg) return null;
+  return accounts.credit(token, { ref, credits: pkg.credits, pkg: pkg.id, amount: pkg.priceRappen / 100 });
+}
 function markPaid(id, extra = {}) {
   const o = orders.get(id); if (!o) return;
   if (!o.paid) orders.update(id, { paid: true, paidAt: new Date().toISOString(), ...extra });
@@ -26,11 +30,13 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req,
   if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const s = event.data.object, id = s.metadata && s.metadata.orderId;
     if (id && s.payment_status === 'paid') markPaid(id, { email: s.customer_details?.email || undefined, paymentIntent: s.payment_intent });
+    if (s.metadata?.accountId && s.payment_status === 'paid') creditPackage(s.metadata.accountId, s.metadata.pkg, s.id);
   }
   res.json({ received: true });
 });
 
-app.use(express.json({ limit: '20kb' }));
+// Logo-Upload im Firmenprofil braucht mehr Platz als die uebrigen Anfragen
+app.use((req, res, next) => (/^\/api\/b2b\/[a-f0-9]{40}\/profile$/.test(req.path) ? express.json({ limit: '500kb' }) : express.json({ limit: '60kb' }))(req, res, next));
 
 // --- einfaches Rate-Limit pro IP ---
 const hits = new Map();
@@ -101,7 +107,7 @@ app.post('/api/order/:id/retry', limit(5, 600000), (req, res) => {
 app.get('/api/order/:id/pdf', (req, res) => {
   const o = orders.get(req.params.id);
   if (!o || !o.paid || o.status !== 'ready' || !fs.existsSync(orders.pdfPath(o.id))) return res.status(404).send('Bericht nicht verfügbar.');
-  res.download(orders.pdfPath(o.id), `${ascii(cfg.brand)}_${ascii(o.label)}.pdf`);
+  res.download(orders.pdfPath(o.id), `${ascii(o.wl?.name || cfg.brand)}_${ascii(o.label)}.pdf`);
 });
 
 // Rohdaten und Datenprotokoll des Berichts (alle Werte und Abfragen als JSON)
@@ -111,11 +117,131 @@ app.get('/api/order/:id/data', (req, res) => {
   res.download(f, `${ascii(cfg.brand)}_${ascii(o.label)}_Daten.json`);
 });
 
+
+// ===================== Firmenkunden (B2B) =====================
+const chf = r => (r / 100).toLocaleString('de-CH', { minimumFractionDigits: 0 });
+app.get('/api/b2b/packages', (req, res) => res.json(cfg.packages.map(p => ({ ...p, price: p.priceRappen / 100, perReport: +(p.priceRappen / 100 / p.credits).toFixed(2) }))));
+
+async function packageCheckout(a, pkgId) {
+  const pkg = cfg.packages.find(p => p.id === pkgId);
+  if (!pkg) throw Object.assign(new Error('Unbekanntes Paket.'), { status: 400 });
+  const back = `${cfg.baseUrl}/firma/${a.token}`;
+  if (!stripe) {
+    if (!cfg.allowTestCheckout) throw Object.assign(new Error('Zahlung zurzeit nicht verfügbar.'), { status: 503 });
+    creditPackage(a.token, pkg.id, `test-${Date.now()}`); return back;
+  }
+  const s = await stripe.checkout.sessions.create({
+    mode: 'payment', locale: 'de', customer_email: a.email, client_reference_id: a.token,
+    metadata: { accountId: a.token, pkg: pkg.id }, invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: ${pkg.credits} Standortberichte für ${a.company}`, metadata: { accountId: a.token } } },
+    line_items: [{ quantity: 1, price_data: { currency: cfg.currency, unit_amount: pkg.priceRappen,
+      product_data: { name: `${cfg.brand} – Paket ${pkg.credits} Berichte`, description: `White-Label, Sammelbestellung, API · CHF ${(pkg.priceRappen / 100 / pkg.credits).toFixed(2)} pro Bericht` } } }],
+    success_url: `${back}?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${back}?abgebrochen=1`,
+  });
+  accounts.update(a.token, { pendingSession: s.id }); return s.url;
+}
+
+app.post('/api/b2b/signup', limit(5, 600000), async (req, res) => {
+  const { company, email, contact, pkg, terms } = req.body || {};
+  if (typeof company !== 'string' || company.trim().length < 2 || company.length > 120) return res.status(400).json({ error: 'Bitte den Firmennamen angeben.' });
+  if (typeof email !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Bitte eine gültige E-Mail-Adresse angeben.' });
+  if (terms !== true) return res.status(400).json({ error: 'Bitte bestätigen Sie die AGB.' });
+  const a = accounts.create({ company: company.trim().replace(/[<>]/g, ''), email: email.trim(), contact: String(contact || '').slice(0, 160).replace(/[<>]/g, '') });
+  try { await require('./lib/mail').sendAccountMail(a); } catch (e) { console.error('Mail Firmenkonto', e.message); }
+  try { res.json({ url: await packageCheckout(a, pkg), token: a.token }); } catch (e) { res.status(e.status || 502).json({ error: e.message }); }
+});
+
+// Konto laden; prueft eine offene Zahlung direkt bei Stripe (falls der Webhook verspaetet ist)
+async function loadAccount(token) {
+  let a = accounts.get(token); if (!a) return null;
+  if (a.pendingSession && stripe) {
+    try { const s = await stripe.checkout.sessions.retrieve(a.pendingSession); if (s.payment_status === 'paid') { creditPackage(token, s.metadata.pkg, s.id); accounts.update(token, { pendingSession: null }); } } catch { /* spaeter */ }
+    a = accounts.get(token);
+  }
+  return a;
+}
+const orderView = id => { const o = orders.get(id); return o && { id, label: o.label, floor: o.floor, ref: o.ref || '', status: o.status, progress: o.progress, createdAt: o.createdAt,
+  pdf: o.status === 'ready' ? `/api/order/${id}/pdf` : null, data: o.status === 'ready' ? `/api/order/${id}/data` : null, page: `/bericht/${id}` }; };
+
+app.get('/api/b2b/:token', limit(120, 60000), async (req, res) => {
+  const a = await loadAccount(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
+  res.json({ company: a.company, email: a.email, contact: a.contact, logo: a.logo, credits: a.credits, purchases: a.purchases,
+    orders: a.orders.slice().reverse().slice(0, 500).map(orderView).filter(Boolean), testMode: !stripe && cfg.allowTestCheckout });
+});
+app.post('/api/b2b/:token/profile', limit(20, 600000), (req, res) => {
+  const a = accounts.get(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
+  const { company, contact, logo } = req.body || {}, patch = {};
+  if (typeof company === 'string' && company.trim().length >= 2) patch.company = company.trim().slice(0, 120).replace(/[<>]/g, '');
+  if (typeof contact === 'string') patch.contact = contact.slice(0, 160).replace(/[<>]/g, '');
+  if (logo === null) patch.logo = null;
+  else if (typeof logo === 'string') {
+    if (!/^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(logo) || logo.length > 450000) return res.status(400).json({ error: 'Logo bitte als PNG, JPG oder SVG bis 300 KB.' });
+    patch.logo = logo;
+  }
+  accounts.update(a.token, patch); res.json({ ok: true });
+});
+app.post('/api/b2b/:token/topup', limit(10, 600000), async (req, res) => {
+  const a = accounts.get(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
+  try { res.json({ url: await packageCheckout(a, (req.body || {}).pkg) }); } catch (e) { res.status(e.status || 502).json({ error: e.message }); }
+});
+
+// Bestellung ueber Guthaben: einzelne Adressen (mit Koordinaten) oder eine Liste als Text
+async function resolveItems(body) {
+  const out = [], missing = [], floor0 = body.floor in FLOORS ? body.floor : 'EG';
+  for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 200)) {
+    const floor = it.floor in FLOORS ? it.floor : floor0, ref = String(it.ref || '').slice(0, 60).replace(/[<>]/g, '');
+    if (typeof it.label === 'string' && geo.inSwitzerland(+it.E, +it.N)) { out.push({ label: it.label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +it.E, N: +it.N, floor, ref }); continue; }
+    const q = String(it.address || '').trim().slice(0, 140);
+    if (q.length < 5) { missing.push(q || '(leer)'); continue; }
+    try { const hit = (await geo.searchAddress(q))[0]; if (hit) out.push({ label: hit.label.replace(/ (\d{4}) /, ', $1 '), E: hit.E, N: hit.N, floor, ref }); else missing.push(q); }
+    catch { missing.push(q); }
+  }
+  return { out, missing };
+}
+async function orderWithCredits(a, body) {
+  const { out, missing } = await resolveItems(body || {});
+  if (!out.length) return { status: 400, body: { error: 'Keine gültige Adresse gefunden.', missing } };
+  if (!accounts.debit(a.token, out.length)) return { status: 402, body: { error: `Guthaben reicht nicht: ${out.length} Berichte bestellt, ${a.credits} verfügbar.`, missing } };
+  const wl = accounts.wlOf(a), ids = [];
+  for (const it of out) {
+    const o = orders.create({ ...it, email: null, accountId: a.token, wl, paid: true, paidAt: new Date().toISOString(), viaCredits: true });
+    ids.push(o.id); fulfil(o.id);
+  }
+  accounts.addOrders(a.token, ids);
+  return { status: 200, body: { created: ids.map(orderView), missing, credits: accounts.get(a.token).credits } };
+}
+app.post('/api/b2b/:token/reports', limit(30, 600000), async (req, res) => {
+  const a = accounts.get(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
+  const r = await orderWithCredits(a, req.body); res.status(r.status).json(r.body);
+});
+
+// --- API v1 (Bearer-Token = Firmenkonto) ---
+function apiAuth(req, res, next) {
+  const t = (req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim(), a = accounts.get(t);
+  if (!a) return res.status(401).json({ error: 'Ungültiger API-Schlüssel.' });
+  req.account = a; next();
+}
+const apiOrder = (req, res) => { const o = orders.get(req.params.id); if (!o || o.accountId !== req.account.token) { res.status(404).json({ error: 'Bericht nicht gefunden.' }); return null; } return o; };
+app.get('/api/v1/account', limit(60, 60000), apiAuth, (req, res) => res.json({ company: req.account.company, credits: req.account.credits }));
+app.post('/api/v1/reports', limit(60, 600000), apiAuth, async (req, res) => {
+  const b = req.body || {}, items = Array.isArray(b.reports) ? b.reports : [b];
+  const r = await orderWithCredits(req.account, { items: items.map(x => ({ address: x.address, label: x.label, E: x.E, N: x.N, floor: x.floor, ref: x.reference || x.ref })), floor: b.floor });
+  res.status(r.status === 200 ? 202 : r.status).json(r.body);
+});
+app.get('/api/v1/reports/:id', limit(240, 60000), apiAuth, (req, res) => { const o = apiOrder(req, res); if (!o) return; const v = orderView(o.id);
+  res.json({ ...v, pdf: v.pdf && cfg.baseUrl + v.pdf, data: v.data && cfg.baseUrl + v.data, page: cfg.baseUrl + v.page }); });
+app.get('/api/v1/reports/:id/pdf', apiAuth, (req, res) => { const o = apiOrder(req, res); if (!o) return;
+  if (o.status !== 'ready') return res.status(409).json({ error: 'Bericht noch nicht fertig.', status: o.status, progress: o.progress });
+  res.download(orders.pdfPath(o.id), `${ascii(o.wl?.name || cfg.brand)}_${ascii(o.label)}.pdf`); });
+app.get('/api/v1/reports/:id/data', apiAuth, (req, res) => { const o = apiOrder(req, res); if (!o) return;
+  if (o.status !== 'ready') return res.status(409).json({ error: 'Bericht noch nicht fertig.', status: o.status });
+  res.type('application/json').send(fs.readFileSync(orders.pdfPath(o.id).replace(/\.pdf$/, '.data.json'))); });
+
 // --- Seiten (serverseitig gerendert, siehe lib/site.js) ---
 const site = require('./lib/site');
 const pub = path.join(__dirname, 'public');
 const html = (res, body, maxAge = 3600) => res.set('Cache-Control', `public, max-age=${maxAge}`).type('html').send(body);
 for (const p of Object.keys(site.pages)) app.get(p, (req, res) => html(res, site.pages[p]()));
+app.get('/firma/:token', (req, res) => accounts.valid(req.params.token) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.accountPage()) : res.status(404).send('Nicht gefunden'));
 app.get('/bericht/:id', (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage()) : res.status(404).send('Nicht gefunden'));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(site.sitemap()));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(site.robots()));

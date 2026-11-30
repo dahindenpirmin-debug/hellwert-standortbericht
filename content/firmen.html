@@ -1,0 +1,78 @@
+<section class="hero" id="angebot">
+  <div class="hero-text">
+    <p class="eyebrow">Für Makler, Banken, Schätzer und Versicherungen</p>
+    <h1>Standortberichte unter Ihrem Namen.</h1>
+    <p class="lead">Ihre Kundschaft erhält einen Bericht mit Ihrem Logo und Ihren Kontaktangaben. Sie bestellen einzeln, als Liste oder per API, und zahlen pro Bericht aus einem Paket, ohne Abo.</p>
+    <ul class="ticks"><li>White-Label: Ihr Logo auf jeder Seite</li><li>Erweiterte Lizenz für Dokumentationen, Inserate und Schätzungen</li><li>Rechnung auf Ihre Firma</li></ul>
+  </div>
+  <form class="order" id="b2b" autocomplete="off" novalidate aria-label="Firmenkonto eröffnen">
+    <div class="banner" id="testBanner" hidden>Testmodus: Es wird keine Zahlung ausgelöst.</div>
+    <label for="company">Firma</label><input id="company" type="text" placeholder="Muster Immobilien AG" required>
+    <label for="email">E-Mail für Zugang und Rechnung</label><input id="email" type="email" placeholder="name@firma.ch" required>
+    <label for="contact">Kontaktzeile im Bericht <span class="opt">optional</span></label><input id="contact" type="text" placeholder="Anna Muster · 041 000 00 00 · firma.ch">
+    <label for="pkg">Paket</label>
+    <select id="pkg"></select>
+    <label class="check"><input type="checkbox" id="terms"><span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a>.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Firmenkonto eröffnen</button>
+    <p class="pay">Zahlung über Stripe mit Rechnung. Das Logo laden Sie danach im Firmenkonto hoch.</p>
+  </form>
+</section>
+
+<section class="band">
+  <h2>Was Firmen zusätzlich erhalten</h2>
+  <div class="grid">
+    <article><b>1</b><h3>Ihr Logo, Ihre Kontaktzeile</h3><p>Titelseite, Kopfzeile und Dateiname tragen Ihre Marke. {{BRAND}} erscheint nur in der Fusszeile als Quelle.</p></article>
+    <article><b>2</b><h3>Erweiterte Lizenz</h3><p>Grafiken, Karten und Kennzahlen dürfen in Verkaufsdokumentationen, Inseraten, Schätzungen und Kreditanträgen verwendet werden.</p></article>
+    <article><b>3</b><h3>Sammelbestellung und Portfolio</h3><p>Eine Liste mit Adressen und Ihren Referenzen einfügen, alle Berichte entstehen nacheinander. Alle Berichte des Kontos an einem Ort, jederzeit abrufbar.</p></article>
+    <article><b>4</b><h3>API und Rohdaten</h3><p>Berichte aus Ihrer Software bestellen und als PDF und JSON abholen. Jede Kennzahl mit Datensatz und Abfrage, für Bewertungsmodelle und Datenbanken.</p></article>
+    <article><b>5</b><h3>Planungen und Projekte</h3><p>Grossprojekte und Sachpläne im Umkreis, laufende Mitwirkungen und der Link zum amtlichen ÖREB-Auszug. Was den Wert in fünf Jahren beeinflusst, steht im Bericht.</p></article>
+    <article><b>6</b><h3>Eine Seite für die Kundschaft</h3><p>Sieben Themen mit Ampel und konkreten nächsten Schritten. Das beantwortet die häufigsten Fragen von Interessenten, bevor sie gestellt werden.</p></article>
+  </div>
+</section>
+
+<section class="band" id="pakete">
+  <h2>Pakete</h2>
+  <p class="sub">Einmalige Zahlung, kein Abo. Nicht verbrauchte Berichte verfallen nicht. Einzelbericht ohne Konto: CHF {{PRICE}}.</p>
+  <div class="prose"><table><tr><th>Paket</th><th>Preis</th><th>pro Bericht</th><th></th></tr>{{PACKAGES}}</table></div>
+  <p class="small">Grössere Mengen, eigene Kapitelauswahl oder Einbindung in Ihr Portal: <a href="mailto:{{MAIL}}">{{MAIL}}</a></p>
+</section>
+
+<section class="band" id="api">
+  <h2>API in drei Aufrufen</h2>
+  <p class="sub">Der API-Schlüssel steht in Ihrem Firmenkonto. Ein Bericht kostet ein Guthaben, die Berechnung dauert wenige Minuten.</p>
+  <div class="prose"><pre><code>curl -X POST {{BASE}}/api/v1/reports \
+  -H "Authorization: Bearer IHR_SCHLUESSEL" -H "Content-Type: application/json" \
+  -d '{"address":"Höchweid 23 Rothenburg","floor":"EG","reference":"Objekt 4711"}'
+
+curl {{BASE}}/api/v1/reports/ID -H "Authorization: Bearer IHR_SCHLUESSEL"        # Status
+curl {{BASE}}/api/v1/reports/ID/pdf -H "Authorization: Bearer IHR_SCHLUESSEL" -o bericht.pdf
+curl {{BASE}}/api/v1/reports/ID/data -H "Authorization: Bearer IHR_SCHLUESSEL"   # alle Kennzahlen als JSON</code></pre>
+  <p>Mehrere Adressen in einem Aufruf: <code>{"reports":[{"address":"…","reference":"…"}, …]}</code>. Antworten: 202 angenommen, 402 Guthaben reicht nicht, 409 Bericht noch nicht fertig.</p></div>
+</section>
+
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const [pk, cf] = await Promise.all([fetch('/api/b2b/packages').then(r => r.json()), fetch('/api/config').then(r => r.json()).catch(() => ({}))]);
+  if (cf.testMode) $('testBanner').hidden = false;
+  $('pkg').innerHTML = pk.map((p, i) => `<option value="${p.id}"${i === 1 ? ' selected' : ''}>${p.credits} Berichte · CHF ${p.price.toLocaleString('de-CH')} (CHF ${p.perReport.toFixed(2)} pro Bericht)</option>`).join('');
+  document.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { $('pkg').value = b.dataset.pkg; $('company').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const err = m => { $('err').textContent = m; $('err').hidden = !m; };
+  $('b2b').addEventListener('submit', async e => {
+    e.preventDefault(); err('');
+    if (!$('terms').checked) return err('Bitte bestätigen Sie die AGB.');
+    $('go').disabled = true;
+    try {
+      const r = await fetch('/api/b2b/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: $('company').value, email: $('email').value, contact: $('contact').value, pkg: $('pkg').value, terms: true }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Fehler'); location.href = d.url;
+    } catch (x) { err(x.message); $('go').disabled = false; }
+  });
+})();
+</script>
+<style>
+#api pre { overflow-x: auto; max-width: 100%; background: #0f1d24; color: #e6eef0; padding: 14px 16px; border-radius: 8px; font-size: 13px; line-height: 1.5 }
+#api code { white-space: pre } #api p code { white-space: normal; word-break: break-all }
+#pakete table { width: 100% } #pakete td, #pakete th { padding: 8px 6px }
+</style>

@@ -1,4 +1,4 @@
-# Hellwert (Arbeitsname) – Standortbericht für Schweizer Adressen
+# Lagebild (Arbeitsname) – Standortbericht für Schweizer Adressen
 
 Website, die nach Zahlung einen Standortbericht (PDF, ca. 30 Seiten) für jede Schweizer Adresse erstellt:
 Besonnung, Lärm, Anbindung, Quartier, Strahlungsquellen, Gefahren. Zahlung über Stripe Checkout.
@@ -125,3 +125,12 @@ public/              Styles, Skript, Logo, Bilder, Musterbericht
 - Gipfelnamen im Panorama und die Sichtbarkeitskarte sind nicht enthalten.
 - Bestellungen liegen als Dateien auf der Platte: ein Server, ein Volume. Für mehrere Instanzen eine Datenbank und
   eine Job-Queue einsetzen. Aufbewahrungsfrist der PDFs selbst regeln (Cronjob auf `data/orders`).
+
+## Erweiterungen (30.11.2026)
+
+- **Marke Lagebild**: Logo in `public/img/` (logo.svg, logo-dark.svg, icon.svg), Marke über `BRAND_NAME`/`BRAND_DOMAIN`.
+- **Auf einen Blick**: Seite 2 fasst die Adresse in sieben Themen mit Ampel (unauffällig / beachten / prüfen) und nächsten Schritten zusammen; alle Kennzahlen stehen im Anhang.
+- **Kapitel 7 Planungen und Projekte** (`lib/projects.js`): Sachpläne und Projektierungszonen des Bundes im Umkreis, ÖREB-Kataster (E-GRID, Link zum amtlichen PDF-Auszug), gepflegte Grossprojekte in `content/projekte.json` (Treffer über den Gemeindenamen, mit Quelle, Prüfdatum und Mitwirkungsfrist). Die Liste regelmässig ergänzen.
+- **Firmenkunden** (`/firmen`, `/firma/<token>`, `lib/accounts.js`): Pakete (`PACKAGES`), White-Label (Logo, Kontaktzeile, Referenz), Sammelbestellung, Portfolio, Rechnung über Stripe, API `/api/v1/reports` mit Bearer-Token.
+- `PDF_PROXY`: nur hinter einem ausgehenden Proxy nötig, damit Chromium die Karten lädt.
+- `node scripts/render.js <daten.json> <out.pdf> [--projects] [--no-wl]` rendert einen Bericht aus gespeicherten Rohdaten neu.

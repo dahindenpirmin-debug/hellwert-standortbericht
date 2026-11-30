@@ -1,0 +1,19 @@
+{
+  "_info": "Gepflegte Liste grosser Vorhaben, die nicht (oder noch nicht) in den Geodaten des Bundes stehen. Treffer ueber den Gemeindenamen. Jeder Eintrag braucht eine Quelle und ein Pruefdatum (checked).",
+  "projects": [
+    {
+      "id": "swissgrid-bickigen-mettlen",
+      "title": "Ersatz Höchstspannungsleitung Bickigen–Mettlen (220 kV)",
+      "operator": "Swissgrid",
+      "topic": "Hochspannungsleitung",
+      "impact": "Strahlung (NIS), Landschaft, Baustelle",
+      "status": "Sachplanverfahren (SÜL): Planungskorridor empfohlen, Bundesratsentscheid Mitte 2027",
+      "timeline": "Instandsetzung Feb–Okt 2026 · Bauprojekt 2027–2028 · Plangenehmigung 2029–2030 · Bau 2031–2034 · Rückbau Altleitung 2035",
+      "consultation": { "from": "2026-11-30", "to": "2027-01-08", "text": "Öffentliche Mitwirkung zum Planungskorridor" },
+      "municipalities": ["Wynigen", "Eschenbach (LU)", "Eschenbach", "Huttwil", "Willisau", "Neuenkirch", "Rothenburg", "Menznau", "Ruswil", "Hellbühl", "Littau"],
+      "url": "https://www.swissgrid.ch/de/home/projects/project-overview/bickigen-mettlen.html",
+      "source": "Swissgrid, Projektübersicht Bickigen–Mettlen",
+      "checked": "2026-11-30"
+    }
+  ]
+}

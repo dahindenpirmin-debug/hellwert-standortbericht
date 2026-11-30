@@ -1,14 +1,14 @@
 # Render Blueprint: Dashboard > New > Blueprint > dieses Repo waehlen
 services:
   - type: web
-    name: hellwert
+    name: lagebild
     runtime: docker
     plan: starter          # Disk benoetigt einen bezahlten Plan
     region: frankfurt
     autoDeploy: true       # jeder Push auf main deployt neu
     healthCheckPath: /healthz
     disk:
-      name: hellwert-data
+      name: lagebild-data
       mountPath: /app/data
       sizeGB: 1
     envVars:
@@ -17,9 +17,9 @@ services:
       - key: DATA_DIR
         value: /app/data
       - key: BASE_URL
-        sync: false        # z.B. https://hellwert.onrender.com oder eigene Domain
+        sync: false        # z.B. https://lagebild.onrender.com oder eigene Domain
       - key: BRAND_NAME
-        value: Hellwert
+        value: Lagebild
       - key: BRAND_DOMAIN
         sync: false
       - key: COMPANY_NAME
