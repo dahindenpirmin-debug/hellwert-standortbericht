@@ -125,7 +125,8 @@ app.get('/api/order/:id', limit(120, 60000), async (req, res) => {
     try { const s = await stripe.checkout.sessions.retrieve(o.sessionId); if (s.payment_status === 'paid') markPaid(o.id, { email: s.customer_details?.email || o.email }); } catch { /* spaeter erneut */ }
   } else if (o.paid && o.status !== 'ready') fulfil(o.id);
   o = orders.get(o.id);
-  res.json({ label: o.label, floor: o.floor, paid: !!o.paid, status: o.status, progress: o.progress, step: o.step, email: o.email, mailed: !!o.mailed });
+  res.json({ label: o.label, floor: o.floor, paid: !!o.paid, status: o.status, progress: o.progress, step: o.step, email: o.email, mailed: !!o.mailed,
+    expiresAt: orders.expiresAt(o), expired: orders.expired(o) });
 });
 app.post('/api/order/:id/retry', limit(5, 600000), (req, res) => {
   const o = orders.get(req.params.id);
@@ -133,16 +134,19 @@ app.post('/api/order/:id/retry', limit(5, 600000), (req, res) => {
   if (o.status === 'failed') { orders.update(o.id, { status: 'pending' }); fulfil(o.id); }
   res.json({ ok: true });
 });
+const pdfName = o => `${ascii(o.wl?.name || cfg.brand)}_${ascii(o.label)}.pdf`;
 app.get('/api/order/:id/pdf', (req, res) => {
   const o = orders.get(req.params.id);
   if (!o || !o.paid || o.status !== 'ready' || !fs.existsSync(orders.pdfPath(o.id))) return res.status(404).send('Bericht nicht verfügbar.');
-  res.download(orders.pdfPath(o.id), `${ascii(o.wl?.name || cfg.brand)}_${ascii(o.label)}.pdf`);
+  if (orders.expired(o)) return res.status(410).type('html').send(`<p style="font-family:sans-serif;max-width:560px;margin:60px auto">Dieser Download-Link ist abgelaufen (gültig ${cfg.linkDays} Tage). Den Bericht haben Sie zusätzlich per E-Mail erhalten. Benötigen Sie ihn erneut, schreiben Sie an <a href="mailto:${cfg.supportEmail}">${cfg.supportEmail}</a>.</p>`);
+  res.download(orders.pdfPath(o.id), pdfName(o));
 });
 
 // Rohdaten und Datenprotokoll des Berichts (alle Werte und Abfragen als JSON)
 app.get('/api/order/:id/data', (req, res) => {
   const o = orders.get(req.params.id), f = o && orders.pdfPath(o.id).replace(/\.pdf$/, '.data.json');
-  if (!o || !o.paid || o.status !== 'ready' || !fs.existsSync(f)) return res.status(404).send('Daten nicht verfügbar.');
+  // nur fuer Firmenkonten (Portal); Privatkunden erhalten nur das PDF
+  if (!o || !o.accountId || !o.paid || o.status !== 'ready' || !fs.existsSync(f)) return res.status(404).send('Daten nicht verfügbar.');
   res.download(f, `${ascii(cfg.brand)}_${ascii(o.label)}_Daten.json`);
 });
 
@@ -321,6 +325,7 @@ const html = (res, body, maxAge = 3600) => res.set('Cache-Control', `public, max
 for (const p of Object.keys(site.pages)) app.get(p, (req, res) => html(res, site.pages[p]()));
 app.get('/firma/:token', (req, res) => accounts.valid(req.params.token) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.accountPage()) : res.status(404).send('Nicht gefunden'));
 app.get('/bericht/:id', (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage()) : res.status(404).send('Nicht gefunden'));
+app.use('/admin', require('./lib/admin').router);
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(site.sitemap()));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(site.robots()));
 app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').send(site.llms()));

@@ -3,24 +3,56 @@
   <p id="addr"></p>
   <div class="bar" id="bar"><i id="fill"></i></div>
   <p id="step" aria-live="polite">Zahlung wird geprüft …</p>
-  <p id="actions" hidden><a class="btn" id="dl" href="#">Bericht herunterladen (PDF)</a> <a class="btn ghost" id="dj" href="#">Rohdaten (JSON)</a></p>
-  <p id="mail" class="small" hidden></p>
-  <p class="small">Speichern Sie diese Seite als Lesezeichen: Über diesen Link bleibt der Bericht abrufbar.</p>
+  <div id="ready" hidden>
+    <p id="dlmsg" class="small" aria-live="polite"></p>
+    <p><a class="btn" id="dl" href="#" download>Bericht herunterladen (PDF)</a></p>
+    <label for="link" class="lbl">Link zu Ihrem Bericht</label>
+    <div class="copyrow"><input id="link" type="text" readonly aria-describedby="valid"><button class="btn ghost" type="button" id="copy">Link kopieren</button></div>
+    <p class="small" id="copied" aria-live="polite"></p>
+    <p class="small" id="valid"></p>
+    <p id="mail" class="small" hidden></p>
+  </div>
+  <div id="gone" hidden>
+    <p>Dieser Download-Link ist abgelaufen. Den Bericht haben Sie bei der Bestellung zusätzlich per E-Mail erhalten.</p>
+    <p class="small">Benötigen Sie ihn erneut? Schreiben Sie an <a href="mailto:{{MAIL}}">{{MAIL}}</a> und nennen Sie die Adresse des Berichts.</p>
+  </div>
 </div></div>
+<style>
+.status .lbl { display: block; font-weight: 600; margin: 18px 0 6px }
+.copyrow { display: flex; gap: 8px } .copyrow input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; background: #f6f8f9 }
+#copied { color: #3f8f5f; min-height: 1.2em; margin: 6px 0 0 }
+@media (max-width: 520px) { .copyrow { flex-direction: column } }
+</style>
 <script>
 (function () {
   const id = location.pathname.split('/').pop(), $ = i => document.getElementById(i);
-  let tries = 0;
+  const day = s => new Date(s).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  let tries = 0, done = false;
+  // Link automatisch in die Zwischenablage (klappt nicht in jedem Browser ohne Klick; dann per Knopf)
+  async function copy(auto) {
+    try { await navigator.clipboard.writeText($('link').value); $('copied').textContent = auto ? 'Der Link wurde in die Zwischenablage kopiert.' : 'Link kopiert.'; return true; }
+    catch { $('link').select(); if (!auto) { try { document.execCommand('copy'); $('copied').textContent = 'Link kopiert.'; } catch { $('copied').textContent = 'Bitte den Link markieren und kopieren.'; } } return false; }
+  }
+  $('copy').onclick = () => copy(false);
+  $('link').onfocus = () => $('link').select();
+  function showReady(o) {
+    if (done) return; done = true;
+    $('title').textContent = 'Ihr Bericht ist fertig'; $('fill').style.width = '100%'; $('step').hidden = true; $('bar').hidden = true;
+    const pdf = '/api/order/' + id + '/pdf'; $('dl').href = pdf; $('link').value = location.origin + '/bericht/' + id; $('ready').hidden = false;
+    $('valid').textContent = o.expiresAt ? `Der Link ist gültig bis ${day(o.expiresAt)}. Speichern Sie das PDF für später.` : '';
+    if (o.mailed) { $('mail').textContent = 'Zusätzlich per E-Mail gesendet an ' + o.email + '.'; $('mail').hidden = false; }
+    else if (o.email) { $('mail').textContent = 'Eine Kopie geht per E-Mail an ' + o.email + '.'; $('mail').hidden = false; }
+    // Automatischer Download nur beim ersten Öffnen nach der Fertigstellung
+    let first = true; try { first = !localStorage.getItem('dl-' + id); localStorage.setItem('dl-' + id, '1'); } catch { /* privat */ }
+    if (first) { $('dlmsg').textContent = 'Der Download startet automatisch. Falls nicht, klicken Sie auf den Knopf.'; const a = document.createElement('a'); a.href = pdf; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+    copy(true);
+  }
   async function poll() {
     let o; try { o = await fetch('/api/order/' + id).then(r => r.json()); } catch { return setTimeout(poll, 3000); }
     if (o.error) { $('title').textContent = 'Bestellung nicht gefunden'; $('step').textContent = ''; $('bar').hidden = true; return; }
     $('addr').textContent = o.label + ' · ' + o.floor;
-    if (o.status === 'ready') {
-      $('title').textContent = 'Ihr Bericht ist fertig'; $('fill').style.width = '100%'; $('step').textContent = '';
-      $('dl').href = '/api/order/' + id + '/pdf'; $('dj').href = '/api/order/' + id + '/data'; $('actions').hidden = false;
-      if (o.mailed) { $('mail').textContent = 'Zusätzlich gesendet an ' + o.email + '.'; $('mail').hidden = false; }
-      return;
-    }
+    if (o.status === 'ready' && o.expired) { $('title').textContent = 'Link abgelaufen'; $('step').hidden = true; $('bar').hidden = true; $('gone').hidden = false; return; }
+    if (o.status === 'ready') return showReady(o);
     if (o.status === 'failed') {
       $('title').textContent = 'Der Bericht konnte nicht erstellt werden';
       $('step').innerHTML = 'Die Geodienste des Bundes haben nicht geantwortet. <a href="#" id="retry">Erneut versuchen</a> oder schreiben Sie uns, wir erstatten den Betrag.';
@@ -28,7 +60,7 @@
       return;
     }
     if (!o.paid) { $('step').textContent = ++tries > 40 ? 'Die Zahlung ist noch nicht bestätigt. Bei TWINT und Banküberweisung kann das einige Minuten dauern.' : 'Zahlung wird geprüft …'; }
-    else { $('title').textContent = 'Ihr Bericht wird erstellt'; $('fill').style.width = Math.max(4, o.progress) + '%'; $('step').textContent = (o.step || 'Start') + ' …'; }
+    else { $('title').textContent = 'Ihr Bericht wird erstellt'; $('fill').style.width = Math.max(4, o.progress) + '%'; $('step').textContent = (o.step || 'Start') + ' … Sie können die Seite offen lassen, der Download startet automatisch.'; }
     setTimeout(poll, o.paid ? 1500 : 3000);
   }
   poll();

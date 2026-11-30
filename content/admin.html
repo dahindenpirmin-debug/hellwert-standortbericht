@@ -1,0 +1,58 @@
+<section class="band adm">
+  <p class="eyebrow">Admin</p>
+  <h1>Berichte und Support</h1>
+  <p class="banner" id="smtpWarn" hidden>E-Mail-Versand ist nicht eingerichtet: In Render fehlen die SMTP-Angaben. Berichte werden erstellt, aber nicht verschickt.</p>
+  <form id="sf">
+    <div style="flex:1"><label for="q">Suche nach E-Mail, Adresse, Bestell-Nr., Referenz oder Stripe-Zahlung (pi_…)</label><input id="q" type="search" placeholder="z.B. muster@gmail.com oder Rothenburg"></div>
+    <button class="btn" type="submit">Suchen</button>
+  </form>
+  <p class="hint" id="cnt"></p>
+  <p class="err" id="err" role="alert" hidden></p>
+  <div class="tbl"><table id="tbl"></table></div>
+
+  <h2 style="margin-top:34px">Firmenkonten</h2>
+  <div class="tbl"><table id="acc"></table></div>
+</section>
+<style>
+.adm h1 { margin: 4px 0 14px } #sf { display: flex; gap: 10px; align-items: end; flex-wrap: wrap } #sf input { width: 100%; font: inherit; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; box-sizing: border-box } #sf .btn { width: auto; margin: 0 } .adm .tbl { overflow-x: auto } .adm table { width: 100%; border-collapse: collapse; font-size: 14px }
+.adm th, .adm td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e3e8ec; vertical-align: top }
+.adm td.act { white-space: nowrap } .adm td.act button, .adm td.act a { font: inherit; font-size: 13px; margin: 0 6px 4px 0; padding: 4px 9px; border: 1px solid #c5ccd4; border-radius: 6px; background: #fff; color: #0e5a63; cursor: pointer; text-decoration: none; display: inline-block }
+.adm .ok { color: #3f8f5f; font-weight: 600 } .adm .bad { color: #b0412b; font-weight: 600 } .adm .mut { color: #8793a0; font-size: 12px }
+</style>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const d = s => s ? new Date(s).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }) : '–';
+  const err = m => { $('err').textContent = m || ''; $('err').hidden = !m; };
+  const post = async (u, b) => { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Fehler'); return j; };
+  const st = { ready: 'fertig', generating: 'wird erstellt', pending: 'Warteschlange', failed: 'fehlgeschlagen' };
+  async function load() {
+    err('');
+    const r = await fetch('/admin/api/orders?q=' + encodeURIComponent($('q').value.trim())); const j = await r.json();
+    $('smtpWarn').hidden = j.smtp; $('cnt').textContent = `${j.total} Berichte${j.total > 300 ? ' (die neuesten 300 angezeigt)' : ''} · Download-Link für Privatkunden ${j.linkDays} Tage gültig`;
+    $('tbl').innerHTML = '<tr><th>Bestellt</th><th>Adresse</th><th>Kunde</th><th>Status</th><th>E-Mail-Versand</th><th>Link gültig bis</th><th>Aktionen</th></tr>' + (j.orders.map(o => `<tr data-id="${o.id}">
+      <td>${d(o.createdAt)}<div class="mut">${o.id.slice(0, 10).toUpperCase()}${o.test ? ' · Test' : ''}</div></td>
+      <td>${esc(o.label)} · ${esc(o.floor)}${o.ref ? `<div class="mut">Ref. ${esc(o.ref)}</div>` : ''}</td>
+      <td>${esc(o.email || '–')}${o.company ? `<div class="mut">${esc(o.company)}</div>` : ''}${o.paid ? '' : '<div class="bad">nicht bezahlt</div>'}</td>
+      <td class="${o.status === 'ready' ? 'ok' : o.status === 'failed' ? 'bad' : ''}">${st[o.status] || o.status}${o.error ? `<div class="mut">${esc(o.error)}</div>` : ''}</td>
+      <td>${o.mailed ? `<span class="ok">gesendet</span><div class="mut">${d(o.mailedAt)}</div>` : o.mailError ? `<span class="bad">Fehler</span><div class="mut">${esc(o.mailError)}</div>` : '–'}</td>
+      <td>${o.company ? 'Firmenportal' : o.expiresAt ? `<span class="${o.expired ? 'bad' : ''}">${d(o.expiresAt)}</span>` : '–'}</td>
+      <td class="act">${o.hasPdf ? `<a href="/admin/api/orders/${o.id}/pdf">PDF</a>` : ''}${o.status === 'ready' ? `<button data-a="resend">Neu senden</button><button data-a="extend">+${j.linkDays} Tage</button><button data-a="copy">Link kopieren</button>` : ''}${o.paid ? `<button data-a="regenerate">Neu erstellen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Keine Treffer.</td></tr>');
+  }
+  $('tbl').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return; const id = b.closest('tr').dataset.id, a = b.dataset.a; err('');
+    try {
+      if (a === 'resend') { const to = prompt('An welche E-Mail-Adresse senden? Leer lassen = Adresse der Bestellung'); if (to === null) return; const r = await post(`/admin/api/orders/${id}/resend`, { email: to }); alert('Gesendet an ' + r.to); }
+      if (a === 'extend') await post(`/admin/api/orders/${id}/extend`);
+      if (a === 'regenerate') { if (!confirm('Bericht mit aktuellen Daten neu erstellen und erneut per E-Mail senden?')) return; await post(`/admin/api/orders/${id}/regenerate`); }
+      if (a === 'copy') { await navigator.clipboard.writeText(`${location.origin}/bericht/${id}`); b.textContent = 'Kopiert'; return; }
+      load();
+    } catch (x) { err(x.message); }
+  });
+  $('sf').addEventListener('submit', e => { e.preventDefault(); load(); });
+  load();
+  fetch('/admin/api/accounts').then(r => r.json()).then(a => {
+    $('acc').innerHTML = '<tr><th>Eröffnet</th><th>Firma</th><th>E-Mail</th><th>Guthaben</th><th>Berichte</th><th>Käufe</th><th></th></tr>' + (a.map(x => `<tr><td>${d(x.createdAt)}</td><td>${esc(x.company)}</td><td>${esc(x.email)}</td><td>${x.credits}${x.pendingInvoice ? '<div class="mut">Rechnung offen</div>' : ''}</td><td>${x.orders}</td><td>${x.purchases}</td><td class="act"><a href="/firma/${x.token}" target="_blank" rel="noopener">Portal öffnen</a></td></tr>`).join('') || '<tr><td colspan="7">Noch keine Firmenkonten.</td></tr>');
+  });
+})();
+</script>
