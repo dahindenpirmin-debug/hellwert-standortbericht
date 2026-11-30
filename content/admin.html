@@ -17,6 +17,7 @@
   <h2 style="margin-top:34px">Bauregeln vorab erfassen</h2>
   <p class="hint">Liest die Reglemente der grössten Deutschschweizer Gemeinden (alle Zonen) und speichert sie. Läuft im Hintergrund auf dem Server und stoppt beim Budget. Bereits erfasste Gemeinden werden übersprungen.</p>
   <p><label style="display:inline-block;width:auto">Budget USD <input id="bbB" value="190" style="width:80px"></label>
+    <label style="display:inline-block;width:auto">gleichzeitig <select id="bbP" style="width:auto"><option>1</option><option>2</option><option selected>3</option></select></label>
     <button class="btn small" id="bbStart" type="button">Starten</button> <button class="btn small" id="bbStop" type="button">Anhalten</button> <span id="bbS"></span> · <a href="/admin/api/bzr-batch/last" target="_blank" rel="noopener">letztes Ergebnis ansehen</a></p>
   <pre id="bbLog" style="max-height:260px;overflow:auto;font-size:12px;background:#f6f6f4;padding:10px;border-radius:8px;white-space:pre-wrap"></pre>
 
@@ -107,9 +108,9 @@
     try { await post('/admin/api/bauregeln', d); $('brf').reset(); loadBR(); } catch (x) { err(x.message); } });
   loadBR();
   const bb = async () => { try { const j = await (await fetch('/admin/api/bzr-batch')).json();
-    $('bbS').textContent = `${j.running ? 'läuft' + (j.current ? ' – ' + j.current : '') : 'gestoppt'} · ${j.ok} Gemeinden, ${j.zones} Zonen · übersprungen ${j.skipped} · Fehler ${j.errors} · USD ${j.spent}${j.budget ? ' von ' + j.budget : ''}`;
+    $('bbS').textContent = `${j.running ? 'läuft' + (j.current ? ' – ' + j.current : '') : 'gestoppt'} · ${j.ok} Gemeinden, ${j.zones} Zonen · übersprungen ${j.skipped} · Fehler ${j.errors} · USD ${j.spent}${j.budget ? ' von ' + j.budget : ''}${j.running ? ' · ' + j.parallel + ' gleichzeitig' : ''}`;
     $('bbLog').textContent = j.tail.join('\n'); } catch {} };
-  $('bbStart').onclick = async () => { await post('/admin/api/bzr-batch/start', { budget: +$('bbB').value }); setTimeout(bb, 1500); };
+  $('bbStart').onclick = async () => { await post('/admin/api/bzr-batch/start', { budget: +$('bbB').value, parallel: +$('bbP').value }); setTimeout(bb, 1500); };
   $('bbStop').onclick = async () => { await post('/admin/api/bzr-batch/stop'); setTimeout(bb, 1500); };
   bb(); setInterval(bb, 15000);
   fetch('/admin/api/accounts').then(r => r.json()).then(a => {
