@@ -14,6 +14,19 @@
   <h2 style="margin-top:34px">Firmenkonten</h2>
   <div class="tbl"><table id="acc"></table></div>
 
+  <h2 style="margin-top:34px">Bauregeln je Gemeinde</h2>
+  <p class="hint">Für Kanton Luzern kommen die Kennzahlen automatisch. Für andere Kantone hier pro Gemeinde und Zone erfassen (Werte aus dem Bau- und Zonenreglement). Danach beim Auftrag «Neu erstellen» und «Neu senden».</p>
+  <div class="tbl"><table id="bro"></table></div>
+  <form id="brf" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0;align-items:end">
+    <label>BFS-Nr.<input name="bfs" required></label><label>Gemeinde<input name="municipality"></label><label style="grid-column:span 2">Zone (wie im ÖREB)<input name="zoneLabel" required></label>
+    <label>Zone (Gemeinde-Bezeichnung)<input name="zone"></label><label>AZ<input name="az"></label><label>ÜZ<input name="uez"></label><label>GFZ<input name="gfz"></label><label>BMZ<input name="bmz"></label>
+    <label>Gesamthöhe m<input name="hoehe"></label><label>Fassadenhöhe m<input name="fassade"></label><label>Vollgeschosse<input name="geschosse"></label><label>Gebäudelänge m<input name="laenge"></label>
+    <label>Grenzabstand klein m<input name="grenzKlein"></label><label>Grenzabstand gross m<input name="grenzGross"></label><label>Grünflächenziffer<input name="gruen"></label><label>Artikel<input name="artikel"></label>
+    <label style="grid-column:span 2">Bemerkung<input name="notes"></label><label style="grid-column:span 2">Quelle (URL BZR)<input name="url"></label><label>Stand<input name="stand" placeholder="z.B. 2024"></label>
+    <button class="btn small" type="submit">Bauregeln speichern</button>
+  </form>
+  <div class="tbl"><table id="brs"></table></div>
+
   <h2 style="margin-top:34px">Empfehlungspartner</h2>
   <p class="hint" id="pinfo"></p>
   <form id="pf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0">
@@ -30,6 +43,7 @@
 .adm th, .adm td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e3e8ec; vertical-align: top }
 .adm td.act { white-space: nowrap } .adm td.act button, .adm td.act a { font: inherit; font-size: 13px; margin: 0 6px 4px 0; padding: 4px 9px; border: 1px solid #c5ccd4; border-radius: 6px; background: #fff; color: #0e5a63; cursor: pointer; text-decoration: none; display: inline-block }
 .adm .ok { color: #3f8f5f; font-weight: 600 } .adm .bad { color: #b0412b; font-weight: 600 } .adm .mut { color: #8793a0; font-size: 12px }
+  #brf label { display:flex; flex-direction:column; gap:3px; font-size:.8rem; color:#5b6b78 } #brf input { padding:7px 9px; border:1px solid #c5ccd4; border-radius:8px; font:inherit; color:#16222b }
 </style>
 <script>
 (function () {
@@ -76,6 +90,16 @@
     if (b.dataset.copy) { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Kopiert'; return; }
     try { await post(`/admin/api/partners/${b.dataset.c}/active`, { active: b.dataset.on === '1' }); loadP(); } catch (x) { err(x.message); } });
   loadP();
+  async function loadBR() {
+    const j = await (await fetch('/admin/api/bauregeln')).json();
+    $('bro').innerHTML = '<tr><th>Fehlt</th><th>Gemeinde</th><th>Zone</th><th>Reglement</th><th>Aufträge</th><th></th></tr>' + (j.open.map(o => `<tr><td class="mut">${(o.lastAt || '').slice(0, 10)}</td><td>${esc(o.municipality || '')} <span class="mut">${esc(o.canton || '')} · BFS ${o.bfs}</span></td><td>${esc(o.zone)}</td><td>${(o.docs || []).slice(0, 2).map(d => `<a href="${esc(d.url)}" target="_blank">${esc((d.title || 'Dokument').slice(0, 40))}</a>`).join('<br>')}</td><td>${o.orders.length}</td><td class="act"><button data-fill='${esc(JSON.stringify({ bfs: o.bfs, municipality: o.municipality, zoneLabel: o.zone, url: o.docs?.[0]?.url || '' }))}'>Erfassen</button></td></tr>`).join('') || '<tr><td colspan="6">Keine offenen Gemeinden.</td></tr>');
+    const rows = []; for (const [b, g] of Object.entries(j.saved)) for (const z of Object.values(g.zones || {})) rows.push(`<tr><td>${esc(g.municipality || '')} <span class="mut">BFS ${b}</span></td><td>${esc(z.label)}${z.zone ? `<div class="mut">${esc(z.zone)}</div>` : ''}</td><td>${['az', 'uez', 'gfz', 'hoehe', 'geschosse', 'laenge'].filter(f => z[f] != null).map(f => f.toUpperCase() + ' ' + z[f]).join(' · ')}</td><td class="mut">${(z.savedAt || '').slice(0, 10)}</td></tr>`);
+    $('brs').innerHTML = '<tr><th>Gemeinde</th><th>Zone</th><th>Werte</th><th>Erfasst</th></tr>' + (rows.join('') || '<tr><td colspan="4">Noch keine Bauregeln erfasst.</td></tr>');
+  }
+  $('bro').addEventListener('click', e => { const b = e.target.closest('button[data-fill]'); if (!b) return; const d = JSON.parse(b.dataset.fill); for (const [k, v] of Object.entries(d)) if ($('brf').elements[k]) $('brf').elements[k].value = v ?? ''; $('brf').scrollIntoView({ behavior: 'smooth' }); });
+  $('brf').addEventListener('submit', async e => { e.preventDefault(); err(''); const d = Object.fromEntries(new FormData($('brf')));
+    try { await post('/admin/api/bauregeln', d); $('brf').reset(); loadBR(); } catch (x) { err(x.message); } });
+  loadBR();
   fetch('/admin/api/accounts').then(r => r.json()).then(a => {
     $('acc').innerHTML = '<tr><th>Eröffnet</th><th>Firma</th><th>E-Mail</th><th>Guthaben</th><th>Berichte</th><th>Käufe</th><th></th></tr>' + (a.map(x => `<tr><td>${d(x.createdAt)}</td><td>${esc(x.company)}</td><td>${esc(x.email)}</td><td>${x.credits}${x.pendingInvoice ? '<div class="mut">Rechnung offen</div>' : ''}</td><td>${x.orders}</td><td>${x.purchases}</td><td class="act"><a href="/firma/${x.token}" target="_blank" rel="noopener">Portal öffnen</a></td></tr>`).join('') || '<tr><td colspan="7">Noch keine Firmenkonten.</td></tr>');
   });
