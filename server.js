@@ -326,6 +326,9 @@ for (const p of Object.keys(site.pages)) app.get(p, (req, res) => html(res, site
 app.get('/firma/:token', (req, res) => accounts.valid(req.params.token) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.accountPage()) : res.status(404).send('Nicht gefunden'));
 app.get('/bericht/:id', (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage()) : res.status(404).send('Nicht gefunden'));
 app.use('/admin', require('./lib/admin').router);
+// taeglich: Berichte aelter als 12 Monate loeschen (Datenschutzerklaerung)
+setInterval(() => { try { orders.purgeOld(); } catch (e) { console.error('Aufraeumen', e.message); } }, 864e5).unref();
+setTimeout(() => { try { orders.purgeOld(); } catch { /* */ } }, 60e3).unref();
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(site.sitemap()));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(site.robots()));
 app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').send(site.llms()));
