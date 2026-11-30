@@ -21,7 +21,7 @@
   <pre id="bbLog" style="max-height:260px;overflow:auto;font-size:12px;background:#f6f6f4;padding:10px;border-radius:8px;white-space:pre-wrap"></pre>
 
   <h2 style="margin-top:34px">Bauregeln je Gemeinde</h2>
-  <p class="hint">Kanton Luzern: Kennzahlen kommen aus dem kantonalen Zonenplan. Übrige Kantone: Mit ANTHROPIC_API_KEY in Render liest Lagebild das Reglement der Gemeinde beim ersten Auftrag automatisch und speichert die Werte. Hier erscheinen nur Fälle, in denen das nicht ging; Werte lassen sich auch von Hand ergänzen oder korrigieren (gleiche Zone erneut speichern). Danach beim Auftrag «Neu erstellen» und «Neu senden».</p>
+  <p class="hint">Lagebild liest das Reglement der Gemeinde beim ersten Auftrag automatisch (Claude API) und speichert Kennzahlen und Planungsvorschriften. Im Kanton Luzern kommen die Kennzahlen aus dem kantonalen Zonenplan, das Reglement ergänzt die übrigen Vorschriften. Hier erscheinen nur Fälle, in denen das Lesen nicht ging; Werte lassen sich auch von Hand ergänzen oder korrigieren (gleiche Zone erneut speichern). Danach beim Auftrag «Neu erstellen» und «Neu senden».</p>
   <div class="tbl"><table id="bro"></table></div>
   <form id="brf" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0;align-items:end">
     <label>BFS-Nr.<input name="bfs" required></label><label>Gemeinde<input name="municipality"></label><label style="grid-column:span 2">Zone (wie im ÖREB)<input name="zoneLabel" required></label>
