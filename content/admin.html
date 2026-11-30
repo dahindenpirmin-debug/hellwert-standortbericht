@@ -76,7 +76,7 @@
       <td class="${o.status === 'ready' ? 'ok' : o.status === 'failed' ? 'bad' : ''}">${st[o.status] || o.status}${o.error ? `<div class="mut">${esc(o.error)}</div>` : ''}</td>
       <td>${o.mailed ? `<span class="ok">gesendet</span><div class="mut">${d(o.mailedAt)}</div>` : o.mailError ? `<span class="bad">Fehler</span><div class="mut">${esc(o.mailError)}</div>` : '–'}</td>
       <td>${o.company ? 'Firmenportal' : o.expiresAt ? `<span class="${o.expired ? 'bad' : ''}">${d(o.expiresAt)}</span>` : '–'}</td>
-      <td class="act">${o.hasPdf ? `<a href="/admin/api/orders/${o.id}/pdf">PDF</a>` : ''}${o.status === 'ready' ? `<button data-a="resend">Neu senden</button><button data-a="extend">+${j.linkDays} Tage</button><button data-a="copy">Link kopieren</button>` : ''}${o.paid ? `<button data-a="regenerate">Neu erstellen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Keine Treffer.</td></tr>');
+      <td class="act">${o.hasPdf ? `<a href="/admin/api/orders/${o.id}/pdf">PDF</a><a href="/admin/api/orders/${o.id}/baurecht" target="_blank" rel="noopener">Bauregeln</a>` : ''}${o.status === 'ready' ? `<button data-a="resend">Neu senden</button><button data-a="extend">+${j.linkDays} Tage</button><button data-a="copy">Link kopieren</button>` : ''}${o.paid ? `<button data-a="regenerate">Neu erstellen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Keine Treffer.</td></tr>');
   }
   $('tbl').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const id = b.closest('tr').dataset.id, a = b.dataset.a; err('');

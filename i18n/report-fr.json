@@ -813,5 +813,9 @@
  "Baufeld, grosser Grenzabstand auf einer Längsseite": "Aire constructible, grande distance sur un long côté",
  "Das Baufeld ist rund {0} m lang, die zulässige Gebäudelänge beträgt {1} m. Die volle Fläche lässt sich nur mit mehreren Baukörpern und dem Gebäudeabstand dazwischen nutzen.": "L'aire constructible mesure environ {0} m de long, la longueur de bâtiment admise est de {1} m. La surface entière ne peut être utilisée qu'avec plusieurs corps de bâtiment et la distance entre bâtiments.",
  "Geometrische Rechnung aus Parzellenform und Grenzabständen des Reglements. Nicht berücksichtigt sind Strassenabstand und Baulinien, Gebäudeabstand zu Nachbarbauten, bestehende Bauten, Näherbaurechte und Dienstbarkeiten, Gewässerraum und Waldabstand sowie Vorschriften zu Dach und Attika. Die Werte sind Obergrenzen für eine erste Einschätzung und ersetzen keine Projektstudie.": "Calcul géométrique à partir de la forme de la parcelle et des distances aux limites du règlement. Ne sont pas pris en compte : distance aux routes et alignements, distance aux bâtiments voisins, constructions existantes, droits de construire plus près et servitudes, espace réservé aux eaux et distance à la forêt, ainsi que les prescriptions sur la toiture et l'attique. Les valeurs sont des plafonds pour une première estimation et ne remplacent pas une étude de projet.",
- "Kanton Luzern, harmonisierter Zonenplan; ergänzt aus dem Bau- und Zonenreglement der Gemeinde": "Canton de Lucerne, plan de zones harmonisé ; complété à partir du règlement communal des constructions"
+ "Kanton Luzern, harmonisierter Zonenplan; ergänzt aus dem Bau- und Zonenreglement der Gemeinde": "Canton de Lucerne, plan de zones harmonisé ; complété à partir du règlement communal des constructions",
+ "Bauvorschriften für die Planung (Fortsetzung)": "Prescriptions pour la planification (suite)",
+ "davon in der Bauzone": "dont en zone à bâtir",
+ "nur dieser Teil ist überbaubar; der Grenzabstand gilt ab der Parzellengrenze": "seule cette partie est constructible ; la distance à la limite se mesure depuis la limite de la parcelle",
+ "ausserhalb der Bauzone": "hors zone à bâtir"
 }

@@ -813,5 +813,9 @@
  "Baufeld, grosser Grenzabstand auf einer Längsseite": "Buildable area, large distance on one long side",
  "Das Baufeld ist rund {0} m lang, die zulässige Gebäudelänge beträgt {1} m. Die volle Fläche lässt sich nur mit mehreren Baukörpern und dem Gebäudeabstand dazwischen nutzen.": "The buildable area is about {0} m long, the permitted building length is {1} m. The full area can only be used with several buildings and the required distance between them.",
  "Geometrische Rechnung aus Parzellenform und Grenzabständen des Reglements. Nicht berücksichtigt sind Strassenabstand und Baulinien, Gebäudeabstand zu Nachbarbauten, bestehende Bauten, Näherbaurechte und Dienstbarkeiten, Gewässerraum und Waldabstand sowie Vorschriften zu Dach und Attika. Die Werte sind Obergrenzen für eine erste Einschätzung und ersetzen keine Projektstudie.": "Geometric calculation from the plot shape and the boundary distances in the regulations. Not considered: distance to roads and building lines, distance to neighbouring buildings, existing buildings, rights to build closer and easements, watercourse space and forest distance, and the rules on roofs and attic storeys. The values are upper limits for a first assessment and do not replace a project study.",
- "Kanton Luzern, harmonisierter Zonenplan; ergänzt aus dem Bau- und Zonenreglement der Gemeinde": "Canton of Lucerne, harmonised zoning plan; supplemented from the municipal building and zoning regulations"
+ "Kanton Luzern, harmonisierter Zonenplan; ergänzt aus dem Bau- und Zonenreglement der Gemeinde": "Canton of Lucerne, harmonised zoning plan; supplemented from the municipal building and zoning regulations",
+ "Bauvorschriften für die Planung (Fortsetzung)": "Building rules for planning (continued)",
+ "davon in der Bauzone": "of which in the building zone",
+ "nur dieser Teil ist überbaubar; der Grenzabstand gilt ab der Parzellengrenze": "only this part can be built on; the boundary distance is measured from the plot boundary",
+ "ausserhalb der Bauzone": "outside the building zone"
 }
