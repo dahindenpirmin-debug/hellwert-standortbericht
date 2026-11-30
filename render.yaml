@@ -33,6 +33,9 @@ services:
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
       # E-Mail-Versand ueber Hostpoint (Postfach info@lagebild-schweiz.ch); nur das Passwort wird in Render eingetragen
+      # E-Mail-Versand ueber Resend (HTTPS). Ist der Schluessel gesetzt, wird SMTP nicht mehr verwendet.
+      - key: RESEND_API_KEY
+        sync: false
       - key: SMTP_HOST
         value: "asmtp.mail.hostpoint.ch"
       - key: SMTP_PORT
