@@ -24,7 +24,8 @@ const FR_IT = /règlement|reglement communal|plan d.affectation|regolamento|pian
   const gem = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'gemeinden.json'), 'utf8')).items)
     .filter(g => g.c && (DE.includes(g.kt) || MIXED.includes(g.kt)))
     .sort((a, b) => (b.dw || 0) - (a.dw || 0)).slice(0, LIMIT);
-  const todo = gem.filter(g => !st.done[g.bfs] && !B.catalogOf(g.bfs));
+  // Fehler aus frueheren Laeufen werden erneut versucht, Uebersprungene nicht
+  const todo = gem.filter(g => (!st.done[g.bfs] || st.done[g.bfs].error) && !B.catalogOf(g.bfs));
   console.log(`${new Date().toISOString()} Gemeinden: ${gem.length}, offen: ${todo.length}, bisher USD ${st.spent.toFixed(2)}, Budget USD ${BUDGET}`);
   let stop = false, n = 0;
   await geo.pool(todo, PAR, async g => {
@@ -52,7 +53,9 @@ const FR_IT = /règlement|reglement communal|plan d.affectation|regolamento|pian
       if (res.zones.length) B.saveCatalog({ bfs: g.bfs, municipality: parcel?.municipality || g.name, canton: g.kt, docUrl: doc.url, zones: res.zones, confidence: res.confidence });
       st.done[g.bfs] = { zones: res.zones.length, cost: +cost.toFixed(3), confidence: res.confidence, stop: res.stop };
       console.log(`${++n}. ${tag}: ${res.zones.length} Zonen, ${res.confidence}, USD ${cost.toFixed(2)} (total ${st.spent.toFixed(2)})`);
-    } catch (e) { st.done[g.bfs] = { error: e.message.slice(0, 200) }; console.log('Fehler', tag, e.message.slice(0, 160)); if (/credit|balance|billing/i.test(e.message)) stop = true; }
+    } catch (e) {
+      if (e.usage) st.spent += (e.usage.input_tokens || 0) * PRICE_IN + (e.usage.output_tokens || 0) * PRICE_OUT;
+      st.done[g.bfs] = { error: e.message.slice(0, 200) }; console.log('Fehler', tag, e.message.slice(0, 160)); if (/credit|balance|billing/i.test(e.message)) stop = true; }
     save();
   });
   console.log(`${new Date().toISOString()} fertig. Erfasst in diesem Lauf: ${n}, Kosten total USD ${st.spent.toFixed(2)}${stop ? ' (Budget/Guthaben erreicht)' : ''}`);
