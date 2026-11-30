@@ -39,7 +39,10 @@
       <button class="btn" type="submit">Speichern</button><p class="hint" id="pmsg" hidden>Gespeichert. Gilt für alle neuen Berichte.</p>
     </form>
     <div class="order" id="kaufen">
-      <h2>Paket nachkaufen</h2><div id="pk"></div>
+      <h2>Paket nachkaufen</h2>
+      <p class="hint" id="openInv" hidden>Offene Rechnung: <a id="openInvLink" target="_blank" rel="noopener">jetzt bezahlen</a>. Die Berichte werden nach Zahlungseingang gutgeschrieben.</p>
+      <label class="check"><input type="checkbox" id="payInv"><span>Auf Rechnung bestellen (30 Tage, an die bei Stripe hinterlegte Adresse)</span></label>
+      <div id="pk"></div>
       <h2 id="api" style="margin-top:18px">API</h2>
       <p class="hint">Ihr Schlüssel (vertraulich behandeln, er ist zugleich der Zugang zu dieser Seite):</p>
       <p><code id="key"></code></p>
@@ -64,7 +67,8 @@
   async function load() {
     let a; try { a = await fetch(api).then(r => r.json()); } catch { return; }
     if (a.error) { $('co').textContent = 'Firmenkonto nicht gefunden'; return; }
-    $('testBanner').hidden = !a.testMode; $('co').textContent = a.company; $('credits').textContent = a.credits; $('key').textContent = token;
+    $('testBanner').hidden = !a.testMode; $('co').textContent = a.company;
+    $('openInv').hidden = !a.openInvoice; if (typeof a.openInvoice === 'string') $('openInvLink').href = a.openInvoice; $('credits').textContent = a.credits; $('key').textContent = token;
     if (!$('pco').value) { $('pco').value = a.company; $('pcontact').value = a.contact || ''; }
     $('logoPrev').src = a.logo || ''; $('logoPrev').style.display = a.logo ? 'inline' : 'none'; $('logoDel').hidden = !a.logo;
     $('tbl').innerHTML = '<tr><th>Adresse</th><th>Referenz</th><th>Status</th><th>Bestellt</th><th></th></tr>' + (a.orders.length ? a.orders.map(o => `<tr><td>${esc(o.label)} · ${esc(o.floor)}</td><td>${esc(o.ref)}</td><td class="st-${o.status}">${label[o.status] || o.status}${o.status === 'generating' ? ` ${o.progress} %` : ''}</td><td>${new Date(o.createdAt).toLocaleDateString('de-CH')}</td><td>${o.pdf ? `<a href="${o.pdf}">PDF</a> · <a href="${o.data}">JSON</a>` : `<a href="${o.page}">Status</a>`}</td></tr>`).join('') : '<tr><td colspan="5">Noch keine Berichte.</td></tr>');
@@ -72,7 +76,8 @@
   }
   fetch('/api/b2b/packages').then(r => r.json()).then(pk => {
     $('pk').innerHTML = pk.map(p => `<p><button class="btn small" data-pkg="${p.id}">${p.credits} Berichte · CHF ${p.price.toLocaleString('de-CH')}</button> <span class="hint">CHF ${p.perReport.toFixed(2)} pro Bericht</span></p>`).join('');
-    $('pk').querySelectorAll('button').forEach(b => b.onclick = async () => { err(''); try { location.href = (await post(api + '/topup', { pkg: b.dataset.pkg })).url; } catch (x) { err(x.message); } });
+    $('pk').querySelectorAll('button').forEach(b => b.onclick = async () => { err(''); try { const d = await post(api + '/topup', { pkg: b.dataset.pkg, pay: $('payInv').checked ? 'invoice' : 'card' });
+      if (d.invoice) { err(''); window.open(d.url, '_blank'); load(); } else location.href = d.url; } catch (x) { err(x.message); } });
   });
   // Adresssuche
   let picked = null, items = [], t2;

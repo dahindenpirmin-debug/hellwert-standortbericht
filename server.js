@@ -2,7 +2,11 @@
 const express = require('express'), path = require('path'), fs = require('fs');
 const cfg = require('./lib/config'), geo = require('./lib/geo'), orders = require('./lib/orders');
 const { fulfil } = require('./lib/fulfil'), { FLOORS } = require('./lib/analyze'), accounts = require('./lib/accounts');
-const stripe = cfg.stripeSecretKey ? require('stripe')(cfg.stripeSecretKey) : null;
+const Stripe = require('stripe');
+// Client-Instanz (API-Version folgt dem SDK). Schluessel nur aus der Umgebung, bevorzugt ein Restricted Key (rk_).
+const stripe = cfg.stripeSecretKey ? new Stripe(cfg.stripeSecretKey, { appInfo: { name: 'Lagebild', url: cfg.baseUrl } }) : null;
+// Kennzeichnung der Checkout-Flows im Stripe-Dashboard
+const FLOW = { single: 'lagebild-einzelbericht-qkvhdzrm', pkg: 'lagebild-firmenpaket-wtnbxfle' };
 const ascii = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '');
 const app = express();
 app.disable('x-powered-by');
@@ -27,10 +31,30 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req,
   let event;
   try { event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], cfg.stripeWebhookSecret); }
   catch (e) { return res.status(400).send(`Signatur ungültig: ${e.message}`); }
-  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
-    const s = event.data.object, id = s.metadata && s.metadata.orderId;
-    if (id && s.payment_status === 'paid') markPaid(id, { email: s.customer_details?.email || undefined, paymentIntent: s.payment_intent });
-    if (s.metadata?.accountId && s.payment_status === 'paid') creditPackage(s.metadata.accountId, s.metadata.pkg, s.id);
+  const obj = event.data.object;
+  switch (event.type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded': {
+      // Erfuellung nur bei bezahlter Session (TWINT u. a. koennen verzoegert bestaetigen)
+      if (obj.payment_status !== 'paid') break;
+      if (obj.metadata?.orderId) markPaid(obj.metadata.orderId, { email: obj.customer_details?.email || undefined, paymentIntent: obj.payment_intent });
+      if (obj.metadata?.accountId) creditPackage(obj.metadata.accountId, obj.metadata.pkg, obj.id);
+      break;
+    }
+    case 'checkout.session.async_payment_failed':
+      if (obj.metadata?.orderId) orders.update(obj.metadata.orderId, { paymentFailed: new Date().toISOString() });
+      break;
+    case 'invoice.paid':
+      // Firmenpaket auf Rechnung: Gutschrift erst nach Zahlungseingang (idempotent pro Rechnung)
+      if (obj.metadata?.kind === 'b2b_invoice' && obj.metadata.accountId) {
+        creditPackage(obj.metadata.accountId, obj.metadata.pkg, obj.id);
+        accounts.update(obj.metadata.accountId, { pendingInvoice: null });
+      }
+      break;
+    case 'charge.refunded':
+    case 'charge.dispute.created':
+      console.warn('Stripe', event.type, obj.payment_intent || obj.id, '– Bestellung manuell pruefen');
+      break;
   }
   res.json({ received: true });
 });
@@ -75,7 +99,11 @@ app.post('/api/checkout', limit(10, 600000), async (req, res) => {
   try {
     const s = await stripe.checkout.sessions.create({
       mode: 'payment', locale: 'de', client_reference_id: o.id, metadata: { orderId: o.id },
+      integration_identifier: FLOW.single,
       customer_email: email || undefined,
+      // Beleg als Rechnungs-PDF (Firmen brauchen ihn fuer die Spesen/Buchhaltung)
+      invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: Standortbericht ${o.label}`, metadata: { orderId: o.id },
+        footer: `${cfg.company} · ${cfg.supportEmail}` } },
       line_items: [{ quantity: 1, price_data: { currency: cfg.currency, unit_amount: cfg.priceRappen,
         product_data: { name: `${cfg.brand} – Standortbericht`, description: `${o.label} (${floor})` } } }],
       payment_intent_data: { description: `${cfg.brand}: ${o.label}`, metadata: { orderId: o.id } },
@@ -134,7 +162,32 @@ app.get('/api/quickcheck', limit(15, 600000), async (req, res) => {
 
 app.get('/api/b2b/packages', (req, res) => res.json(cfg.packages.map(p => ({ ...p, price: p.priceRappen / 100, perReport: +(p.priceRappen / 100 / p.credits).toFixed(2) }))));
 
-async function packageCheckout(a, pkgId) {
+// Stripe-Kunde pro Firmenkonto (fuer Rechnungen mit Firmenname und Adresse)
+async function stripeCustomer(a, billing = {}) {
+  const data = { name: a.company, email: a.email, preferred_locales: ['de-CH', 'de'], metadata: { accountId: a.token } };
+  if (billing.line1 && billing.postal && billing.city) data.address = { line1: billing.line1, postal_code: billing.postal, city: billing.city, country: 'CH' };
+  if (a.stripeCustomer) { await stripe.customers.update(a.stripeCustomer, data); return a.stripeCustomer; }
+  const c = await stripe.customers.create(data, { idempotencyKey: `cust-${a.token}` });
+  accounts.update(a.token, { stripeCustomer: c.id }); return c.id;
+}
+// Paket auf Rechnung (Stripe Invoicing): Rechnung per E-Mail, zahlbar innert 30 Tagen per Karte, TWINT oder Ueberweisung
+async function packageInvoice(a, pkg, billing) {
+  const customer = await stripeCustomer(a, billing);
+  const meta = { kind: 'b2b_invoice', accountId: a.token, pkg: pkg.id };
+  const inv = await stripe.invoices.create({
+    customer, collection_method: 'send_invoice', days_until_due: cfg.invoiceDays, currency: cfg.currency, metadata: meta,
+    description: `${cfg.brand}: ${pkg.credits} Standortberichte für ${a.company}`,
+    footer: `${cfg.company} · ${cfg.supportEmail} · Die Berichte werden nach Zahlungseingang gutgeschrieben.`,
+  });
+  await stripe.invoiceItems.create({ customer, invoice: inv.id, currency: cfg.currency, amount: pkg.priceRappen,
+    description: `${cfg.brand} – Paket ${pkg.credits} Berichte (CHF ${(pkg.priceRappen / 100 / pkg.credits).toFixed(2)} pro Bericht)` });
+  const fin = await stripe.invoices.finalizeInvoice(inv.id);
+  await stripe.invoices.sendInvoice(fin.id);
+  accounts.update(a.token, { pendingInvoice: fin.id });
+  return fin.hosted_invoice_url;
+}
+
+async function packageCheckout(a, pkgId, pay = 'card', billing = {}) {
   const pkg = cfg.packages.find(p => p.id === pkgId);
   if (!pkg) throw Object.assign(new Error('Unbekanntes Paket.'), { status: 400 });
   const back = `${cfg.baseUrl}/firma/${a.token}`;
@@ -142,8 +195,9 @@ async function packageCheckout(a, pkgId) {
     if (!cfg.allowTestCheckout) throw Object.assign(new Error('Zahlung zurzeit nicht verfügbar.'), { status: 503 });
     creditPackage(a.token, pkg.id, `test-${Date.now()}`); return back;
   }
+  if (pay === 'invoice') return packageInvoice(a, pkg, billing);
   const s = await stripe.checkout.sessions.create({
-    mode: 'payment', locale: 'de', customer_email: a.email, client_reference_id: a.token,
+    mode: 'payment', locale: 'de', customer_email: a.email, client_reference_id: a.token, integration_identifier: FLOW.pkg,
     metadata: { accountId: a.token, pkg: pkg.id }, invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: ${pkg.credits} Standortberichte für ${a.company}`, metadata: { accountId: a.token } } },
     line_items: [{ quantity: 1, price_data: { currency: cfg.currency, unit_amount: pkg.priceRappen,
       product_data: { name: `${cfg.brand} – Paket ${pkg.credits} Berichte`, description: `White-Label, Sammelbestellung, API · CHF ${(pkg.priceRappen / 100 / pkg.credits).toFixed(2)} pro Bericht` } } }],
@@ -153,23 +207,31 @@ async function packageCheckout(a, pkgId) {
 }
 
 app.post('/api/b2b/signup', limit(5, 600000), async (req, res) => {
-  const { company, email, contact, pkg, terms } = req.body || {};
+  const { company, email, contact, pkg, terms, pay, billing } = req.body || {};
   if (typeof company !== 'string' || company.trim().length < 2 || company.length > 120) return res.status(400).json({ error: 'Bitte den Firmennamen angeben.' });
   if (typeof email !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Bitte eine gültige E-Mail-Adresse angeben.' });
   if (terms !== true) return res.status(400).json({ error: 'Bitte bestätigen Sie die AGB.' });
   const a = accounts.create({ company: company.trim().replace(/[<>]/g, ''), email: email.trim(), contact: String(contact || '').slice(0, 160).replace(/[<>]/g, '') });
   try { await require('./lib/mail').sendAccountMail(a); } catch (e) { console.error('Mail Firmenkonto', e.message); }
-  try { res.json({ url: await packageCheckout(a, pkg), token: a.token }); } catch (e) { res.status(e.status || 502).json({ error: e.message }); }
+  try { res.json({ url: await packageCheckout(a, pkg, pay, cleanBilling(billing)), token: a.token, invoice: pay === 'invoice' }); }
+  catch (e) { console.error('Stripe Paket', e.message); res.status(e.status || 502).json({ error: e.status ? e.message : 'Zahlung konnte nicht gestartet werden.', token: a.token }); }
 });
 
-// Konto laden; prueft eine offene Zahlung direkt bei Stripe (falls der Webhook verspaetet ist)
+const cleanBilling = b => { if (!b || typeof b !== 'object') return {}; const c = v => String(v || '').slice(0, 100).replace(/[<>]/g, '').trim();
+  return { line1: c(b.line1), postal: c(b.postal).slice(0, 10), city: c(b.city) }; };
+
+// Konto laden; prueft offene Zahlungen direkt bei Stripe (falls der Webhook verspaetet ist)
 async function loadAccount(token) {
   let a = accounts.get(token); if (!a) return null;
   if (a.pendingSession && stripe) {
     try { const s = await stripe.checkout.sessions.retrieve(a.pendingSession); if (s.payment_status === 'paid') { creditPackage(token, s.metadata.pkg, s.id); accounts.update(token, { pendingSession: null }); } } catch { /* spaeter */ }
-    a = accounts.get(token);
   }
-  return a;
+  if (a.pendingInvoice && stripe) {
+    try { const i = await stripe.invoices.retrieve(a.pendingInvoice); if (i.status === 'paid') { creditPackage(token, i.metadata.pkg, i.id); accounts.update(token, { pendingInvoice: null }); }
+      else if (i.status === 'void' || i.status === 'uncollectible') accounts.update(token, { pendingInvoice: null });
+      else accounts.update(token, { openInvoiceUrl: i.hosted_invoice_url }); } catch { /* spaeter */ }
+  }
+  return accounts.get(token);
 }
 const orderView = id => { const o = orders.get(id); return o && { id, label: o.label, floor: o.floor, ref: o.ref || '', status: o.status, progress: o.progress, createdAt: o.createdAt,
   pdf: o.status === 'ready' ? `/api/order/${id}/pdf` : null, data: o.status === 'ready' ? `/api/order/${id}/data` : null, page: `/bericht/${id}` }; };
@@ -177,6 +239,7 @@ const orderView = id => { const o = orders.get(id); return o && { id, label: o.l
 app.get('/api/b2b/:token', limit(120, 60000), async (req, res) => {
   const a = await loadAccount(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
   res.json({ company: a.company, email: a.email, contact: a.contact, logo: a.logo, credits: a.credits, purchases: a.purchases,
+    openInvoice: a.pendingInvoice ? (a.openInvoiceUrl || true) : null,
     orders: a.orders.slice().reverse().slice(0, 500).map(orderView).filter(Boolean), testMode: !stripe && cfg.allowTestCheckout });
 });
 app.post('/api/b2b/:token/profile', limit(20, 600000), (req, res) => {
@@ -193,7 +256,9 @@ app.post('/api/b2b/:token/profile', limit(20, 600000), (req, res) => {
 });
 app.post('/api/b2b/:token/topup', limit(10, 600000), async (req, res) => {
   const a = accounts.get(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
-  try { res.json({ url: await packageCheckout(a, (req.body || {}).pkg) }); } catch (e) { res.status(e.status || 502).json({ error: e.message }); }
+  const b = req.body || {};
+  try { res.json({ url: await packageCheckout(a, b.pkg, b.pay, cleanBilling(b.billing)), invoice: b.pay === 'invoice' }); }
+  catch (e) { console.error('Stripe Paket', e.message); res.status(e.status || 502).json({ error: e.status ? e.message : 'Zahlung konnte nicht gestartet werden.' }); }
 });
 
 // Bestellung ueber Guthaben: einzelne Adressen (mit Koordinaten) oder eine Liste als Text

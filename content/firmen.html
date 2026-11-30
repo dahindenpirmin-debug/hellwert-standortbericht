@@ -12,10 +12,17 @@
     <label for="contact">Kontaktzeile im Bericht <span class="opt">optional</span></label><input id="contact" type="text" placeholder="Anna Muster · 041 000 00 00 · firma.ch">
     <label for="pkg">Paket</label>
     <select id="pkg"></select>
+    <label for="pay">Zahlung</label>
+    <select id="pay"><option value="card">Sofort: Karte, TWINT, Apple Pay</option><option value="invoice">Auf Rechnung, zahlbar innert 30 Tagen</option></select>
+    <div id="billing" hidden>
+      <label for="bline">Rechnungsadresse</label><input id="bline" type="text" placeholder="Strasse und Nummer">
+      <div class="row"><div><input id="bpostal" type="text" placeholder="PLZ" inputmode="numeric"></div><div><input id="bcity" type="text" placeholder="Ort"></div></div>
+      <p class="hint">Die Berichte werden nach Zahlungseingang gutgeschrieben.</p>
+    </div>
     <label class="check"><input type="checkbox" id="terms"><span>Ich akzeptiere die <a href="/agb" target="_blank">AGB</a>.</span></label>
     <p class="err" id="err" role="alert" hidden></p>
     <button class="btn" type="submit" id="go">Firmenkonto eröffnen</button>
-    <p class="pay">Zahlung über Stripe mit Rechnung. Das Logo laden Sie danach im Firmenkonto hoch.</p>
+    <p class="pay">Zahlung über Stripe, Rechnung als PDF. Das Logo laden Sie danach im Firmenkonto hoch.</p>
   </form>
 </section>
 
@@ -59,14 +66,20 @@ curl {{BASE}}/api/v1/reports/ID/data -H "Authorization: Bearer IHR_SCHLUESSEL"  
   $('pkg').innerHTML = pk.map((p, i) => `<option value="${p.id}"${i === 1 ? ' selected' : ''}>${p.credits} Berichte · CHF ${p.price.toLocaleString('de-CH')} (CHF ${p.perReport.toFixed(2)} pro Bericht)</option>`).join('');
   document.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { $('pkg').value = b.dataset.pkg; $('company').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   const err = m => { $('err').textContent = m; $('err').hidden = !m; };
+  $('pay').addEventListener('change', () => { $('billing').hidden = $('pay').value !== 'invoice'; });
   $('b2b').addEventListener('submit', async e => {
     e.preventDefault(); err('');
     if (!$('terms').checked) return err('Bitte bestätigen Sie die AGB.');
+    const inv = $('pay').value === 'invoice';
+    if (inv && (!$('bline').value.trim() || !$('bpostal').value.trim() || !$('bcity').value.trim())) return err('Bitte die Rechnungsadresse angeben.');
     $('go').disabled = true;
     try {
       const r = await fetch('/api/b2b/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company: $('company').value, email: $('email').value, contact: $('contact').value, pkg: $('pkg').value, terms: true }) });
-      const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Fehler'); location.href = d.url;
+        body: JSON.stringify({ company: $('company').value, email: $('email').value, contact: $('contact').value, pkg: $('pkg').value, terms: true,
+          pay: $('pay').value, billing: { line1: $('bline').value, postal: $('bpostal').value, city: $('bcity').value } }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Fehler');
+      // Auf Rechnung: ins Firmenkonto (Rechnung kommt per E-Mail); sonst zu Stripe Checkout
+      location.href = d.invoice ? `/firma/${d.token}?rechnung=1` : d.url;
     } catch (x) { err(x.message); $('go').disabled = false; }
   });
 })();
