@@ -43,5 +43,7 @@ services:
         value: "info@lagebild-schweiz.ch"
       - key: MAIL_FROM
         value: "\"Lagebild\" <info@lagebild-schweiz.ch>"
+      - key: ANTHROPIC_API_KEY
+        sync: false
       - key: SMTP_PASS
         sync: false

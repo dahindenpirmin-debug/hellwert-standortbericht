@@ -727,5 +727,9 @@
  " und dem harmonisierten Zonenplan des Kantons Luzern": " et du plan de zones harmonisé du canton de Lucerne",
  "Grundstück und Bauzone": "Terrain et zone à bâtir",
  "offen": "non contigu",
- "geschlossen": "contigu"
+ "geschlossen": "contigu",
+ "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Lu automatiquement dans le règlement communal des constructions{0}; à confirmer dans le règlement.",
+ "Kanton Luzern, harmonisierter Zonenplan": "Canton de Lucerne, plan de zones harmonisé",
+ "Bau- und Zonenreglement der Gemeinde": "Règlement communal des constructions",
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Règlement communal des constructions, lu automatiquement"
 }

@@ -727,5 +727,9 @@
  " und dem harmonisierten Zonenplan des Kantons Luzern": " and the harmonised zoning plan of the canton of Lucerne",
  "Grundstück und Bauzone": "Plot and building zone",
  "offen": "detached",
- "geschlossen": "terraced"
+ "geschlossen": "terraced",
+ "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Read automatically from the municipal building and zoning regulations{0}; please confirm in the regulations.",
+ "Kanton Luzern, harmonisierter Zonenplan": "Canton of Lucerne, harmonised zoning plan",
+ "Bau- und Zonenreglement der Gemeinde": "Municipal building and zoning regulations",
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Municipal building and zoning regulations, read automatically"
 }

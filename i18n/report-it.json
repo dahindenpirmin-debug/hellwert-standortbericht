@@ -727,5 +727,9 @@
  " und dem harmonisierten Zonenplan des Kantons Luzern": " e del piano delle zone armonizzato del Cantone di Lucerna",
  "Grundstück und Bauzone": "Fondo e zona edificabile",
  "offen": "aperta",
- "geschlossen": "chiusa"
+ "geschlossen": "chiusa",
+ "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Letto automaticamente dal regolamento edilizio comunale{0}; da confermare nel regolamento.",
+ "Kanton Luzern, harmonisierter Zonenplan": "Cantone di Lucerna, piano delle zone armonizzato",
+ "Bau- und Zonenreglement der Gemeinde": "Regolamento edilizio comunale",
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Regolamento edilizio comunale, letto automaticamente"
 }
