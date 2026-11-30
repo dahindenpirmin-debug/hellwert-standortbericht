@@ -731,5 +731,17 @@
  "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Lu automatiquement dans le règlement communal des constructions{0}; à confirmer dans le règlement.",
  "Kanton Luzern, harmonisierter Zonenplan": "Canton de Lucerne, plan de zones harmonisé",
  "Bau- und Zonenreglement der Gemeinde": "Règlement communal des constructions",
- "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Règlement communal des constructions, lu automatiquement"
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Règlement communal des constructions, lu automatiquement",
+ "Gemeinde {0}: Bauverwaltung und Reglemente": "Commune de {0} : service des constructions et règlements",
+ "Website der Gemeinde: Bauverwaltung und Reglemente": "Site de la commune : service des constructions et règlements",
+ "Die Kennzahlen dieser Zone (Ausnützung, Höhen, Abstände) legt das Bau- und Zonenreglement der Gemeinde fest. Sie liessen sich für diese Zone nicht automatisch auslesen; der Kasten rechts führt direkt zum Reglement und zur Gemeinde.": "Les indicateurs de cette zone (utilisation, hauteurs, distances) sont fixés par le règlement communal des constructions. Ils n'ont pas pu être lus automatiquement pour cette zone ; l'encadré à droite mène directement au règlement et à la commune.",
+ "So finden Sie die Kennzahlen": "Où trouver les indicateurs",
+ "Reglement öffnen: {0}": "Ouvrir le règlement : {0}",
+ "Bau- und Zonenreglement": "Règlement des constructions et des zones",
+ "Bau- und Zonenreglement öffnen: {0}": "Ouvrir le règlement des constructions : {0}",
+ "Website der Gemeinde": "site de la commune",
+ "Darin die Zone «{0}» suchen. Massgebend ist die Tabelle der Grundmasse: Ausnützungs- oder Überbauungsziffer, Höhen, Geschosszahl und Grenzabstände.": "Y chercher la zone «{0}». Le tableau des mesures de base fait foi : indice d'utilisation ou d'occupation, hauteurs, nombre de niveaux et distances aux limites.",
+ "Werte bestätigen lassen: {0}": "Faire confirmer les valeurs : {0}",
+ "Bauverwaltung {0}": "service des constructions de {0}",
+ "Bauverwaltung der Gemeinde": "service des constructions de la commune"
 }

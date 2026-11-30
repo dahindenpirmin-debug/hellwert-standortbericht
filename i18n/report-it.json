@@ -731,5 +731,17 @@
  "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Letto automaticamente dal regolamento edilizio comunale{0}; da confermare nel regolamento.",
  "Kanton Luzern, harmonisierter Zonenplan": "Cantone di Lucerna, piano delle zone armonizzato",
  "Bau- und Zonenreglement der Gemeinde": "Regolamento edilizio comunale",
- "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Regolamento edilizio comunale, letto automaticamente"
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Regolamento edilizio comunale, letto automaticamente",
+ "Gemeinde {0}: Bauverwaltung und Reglemente": "Comune di {0}: ufficio tecnico e regolamenti",
+ "Website der Gemeinde: Bauverwaltung und Reglemente": "Sito del Comune: ufficio tecnico e regolamenti",
+ "Die Kennzahlen dieser Zone (Ausnützung, Höhen, Abstände) legt das Bau- und Zonenreglement der Gemeinde fest. Sie liessen sich für diese Zone nicht automatisch auslesen; der Kasten rechts führt direkt zum Reglement und zur Gemeinde.": "Gli indici di questa zona (sfruttamento, altezze, distanze) sono stabiliti dal regolamento edilizio comunale. Per questa zona non è stato possibile leggerli automaticamente; il riquadro a destra porta direttamente al regolamento e al Comune.",
+ "So finden Sie die Kennzahlen": "Dove trovare gli indici",
+ "Reglement öffnen: {0}": "Aprire il regolamento: {0}",
+ "Bau- und Zonenreglement": "Regolamento edilizio e delle zone",
+ "Bau- und Zonenreglement öffnen: {0}": "Aprire il regolamento edilizio: {0}",
+ "Website der Gemeinde": "sito del Comune",
+ "Darin die Zone «{0}» suchen. Massgebend ist die Tabelle der Grundmasse: Ausnützungs- oder Überbauungsziffer, Höhen, Geschosszahl und Grenzabstände.": "Cercarvi la zona «{0}». Fa stato la tabella delle misure di base: indice di sfruttamento o di occupazione, altezze, numero di piani e distanze dal confine.",
+ "Werte bestätigen lassen: {0}": "Far confermare i valori: {0}",
+ "Bauverwaltung {0}": "ufficio tecnico di {0}",
+ "Bauverwaltung der Gemeinde": "ufficio tecnico del Comune"
 }

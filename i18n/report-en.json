@@ -731,5 +731,17 @@
  "Automatisch aus dem Bau- und Zonenreglement gelesen{0}; bitte im Reglement bestätigen.": "Read automatically from the municipal building and zoning regulations{0}; please confirm in the regulations.",
  "Kanton Luzern, harmonisierter Zonenplan": "Canton of Lucerne, harmonised zoning plan",
  "Bau- und Zonenreglement der Gemeinde": "Municipal building and zoning regulations",
- "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Municipal building and zoning regulations, read automatically"
+ "Bau- und Zonenreglement der Gemeinde, automatisch ausgelesen": "Municipal building and zoning regulations, read automatically",
+ "Gemeinde {0}: Bauverwaltung und Reglemente": "Municipality of {0}: building authority and regulations",
+ "Website der Gemeinde: Bauverwaltung und Reglemente": "Municipality website: building authority and regulations",
+ "Die Kennzahlen dieser Zone (Ausnützung, Höhen, Abstände) legt das Bau- und Zonenreglement der Gemeinde fest. Sie liessen sich für diese Zone nicht automatisch auslesen; der Kasten rechts führt direkt zum Reglement und zur Gemeinde.": "The indicators for this zone (floor area ratio, heights, distances) are set by the municipal building and zoning regulations. They could not be read automatically for this zone; the box on the right leads directly to the regulations and the municipality.",
+ "So finden Sie die Kennzahlen": "How to find the figures",
+ "Reglement öffnen: {0}": "Open the regulations: {0}",
+ "Bau- und Zonenreglement": "Building and zoning regulations",
+ "Bau- und Zonenreglement öffnen: {0}": "Open the building and zoning regulations: {0}",
+ "Website der Gemeinde": "municipality website",
+ "Darin die Zone «{0}» suchen. Massgebend ist die Tabelle der Grundmasse: Ausnützungs- oder Überbauungsziffer, Höhen, Geschosszahl und Grenzabstände.": "Find the zone “{0}” in it. The table of basic dimensions is decisive: floor area or site coverage ratio, heights, number of storeys and boundary distances.",
+ "Werte bestätigen lassen: {0}": "Have the values confirmed: {0}",
+ "Bauverwaltung {0}": "building authority of {0}",
+ "Bauverwaltung der Gemeinde": "municipal building authority"
 }

@@ -341,5 +341,5 @@ app.use(express.static(pub, { maxAge: '7d' }));
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 app.use((req, res) => res.status(404).type('html').send(site.notFoundPage(require('./lib/i18n').pick(req))));
 
-if (require.main === module) { app.listen(cfg.port, () => console.log(`${cfg.brand} läuft auf ${cfg.baseUrl} (Port ${cfg.port})`)); require('./lib/bzr-batch').autostart(); }
+if (require.main === module) { app.listen(cfg.port, () => console.log(`${cfg.brand} läuft auf ${cfg.baseUrl} (Port ${cfg.port})`)); require('./lib/bzr-batch').autostart(); require('./lib/gemeinde-web').warm(); }
 module.exports = app;
