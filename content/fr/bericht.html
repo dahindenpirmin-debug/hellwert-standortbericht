@@ -1,0 +1,68 @@
+<div class="status"><div class="card">
+  <h1 id="title">Votre rapport est en préparation</h1>
+  <p id="addr"></p>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <p id="step" aria-live="polite">Vérification du paiement …</p>
+  <div id="ready" hidden>
+    <p id="dlmsg" class="small" aria-live="polite"></p>
+    <p><a class="btn" id="dl" href="#" download>Télécharger le rapport (PDF)</a></p>
+    <label for="link" class="lbl">Lien vers votre rapport</label>
+    <div class="copyrow"><input id="link" type="text" readonly aria-describedby="valid"><button class="btn ghost" type="button" id="copy">Copier le lien</button></div>
+    <p class="small" id="copied" aria-live="polite"></p>
+    <p class="small" id="valid"></p>
+    <p id="mail" class="small" hidden></p>
+  </div>
+  <div id="gone" hidden>
+    <p>Ce lien de téléchargement a expiré. Vous avez également reçu le rapport par e-mail lors de la commande.</p>
+    <p class="small">Vous en avez à nouveau besoin ? Écrivez à <a href="mailto:{{MAIL}}">{{MAIL}}</a> en indiquant l'adresse du rapport.</p>
+  </div>
+</div></div>
+<style>
+.status .lbl { display: block; font-weight: 600; margin: 18px 0 6px }
+.copyrow { display: flex; gap: 8px } .copyrow input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; background: #f6f8f9 }
+#copied { color: #3f8f5f; min-height: 1.2em; margin: 6px 0 0 }
+@media (max-width: 520px) { .copyrow { flex-direction: column } }
+</style>
+<script>
+(function () {
+  const id = location.pathname.split('/').pop(), $ = i => document.getElementById(i);
+  const day = s => new Date(s).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  let tries = 0, done = false;
+  // Link automatisch in die Zwischenablage (klappt nicht in jedem Browser ohne Klick; dann per Knopf)
+  async function copy(auto) {
+    try { await navigator.clipboard.writeText($('link').value); $('copied').textContent = auto ? 'Le lien a été copié dans le presse-papiers.' : 'Lien copié.'; return true; }
+    catch { $('link').select(); if (!auto) { try { document.execCommand('copy'); $('copied').textContent = 'Lien copié.'; } catch { $('copied').textContent = 'Veuillez sélectionner le lien et le copier.'; } } return false; }
+  }
+  $('copy').onclick = () => copy(false);
+  $('link').onfocus = () => $('link').select();
+  function showReady(o) {
+    if (done) return; done = true;
+    $('title').textContent = 'Votre rapport est prêt'; $('fill').style.width = '100%'; $('step').hidden = true; $('bar').hidden = true;
+    const pdf = '/api/order/' + id + '/pdf'; $('dl').href = pdf; $('link').value = location.origin + '/bericht/' + id; $('ready').hidden = false;
+    $('valid').textContent = o.expiresAt ? `Le lien est valable jusqu’au ${day(o.expiresAt)}. Enregistrez le PDF pour plus tard.` : '';
+    if (o.mailed) { $('mail').textContent = 'Également envoyé par e-mail à ' + o.email + '.'; $('mail').hidden = false; }
+    else if (o.email) { $('mail').textContent = 'Une copie sera envoyée par e-mail à ' + o.email + '.'; $('mail').hidden = false; }
+    // Automatischer Download nur beim ersten Öffnen nach der Fertigstellung
+    let first = true; try { first = !localStorage.getItem('dl-' + id); localStorage.setItem('dl-' + id, '1'); } catch { /* privat */ }
+    if (first) { $('dlmsg').textContent = 'Le téléchargement démarre automatiquement. Sinon, cliquez sur le bouton.'; const a = document.createElement('a'); a.href = pdf; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+    copy(true);
+  }
+  async function poll() {
+    let o; try { o = await fetch('/api/order/' + id).then(r => r.json()); } catch { return setTimeout(poll, 3000); }
+    if (o.error) { $('title').textContent = 'Commande introuvable'; $('step').textContent = ''; $('bar').hidden = true; return; }
+    $('addr').textContent = o.label + ' · ' + o.floor;
+    if (o.status === 'ready' && o.expired) { $('title').textContent = 'Lien expiré'; $('step').hidden = true; $('bar').hidden = true; $('gone').hidden = false; return; }
+    if (o.status === 'ready') return showReady(o);
+    if (o.status === 'failed') {
+      $('title').textContent = 'Le rapport n’a pas pu être établi';
+      $('step').innerHTML = 'Les géoservices de la Confédération n’ont pas répondu. <a href="#" id="retry">Réessayer</a> ou écrivez-nous, nous remboursons le montant.';
+      $('retry').onclick = async e => { e.preventDefault(); await fetch('/api/order/' + id + '/retry', { method: 'POST' }); $('title').textContent = 'Votre rapport est en cours de calcul'; poll(); };
+      return;
+    }
+    if (!o.paid) { $('step').textContent = ++tries > 40 ? 'Le paiement n’est pas encore confirmé. Avec TWINT et le virement bancaire, cela peut prendre quelques minutes.' : 'Vérification du paiement …'; }
+    else { $('title').textContent = 'Votre rapport est en cours de calcul'; $('fill').style.width = Math.max(4, o.progress) + '%'; $('step').textContent = Math.max(4, o.progress) + ' % … Vous pouvez laisser la page ouverte, le téléchargement démarre automatiquement.'; }
+    setTimeout(poll, o.paid ? 1500 : 3000);
+  }
+  poll();
+})();
+</script>

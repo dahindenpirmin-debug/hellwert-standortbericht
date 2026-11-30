@@ -1,0 +1,57 @@
+<div class="toolwrap">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/tools">Outils</a> › Check de situation</nav>
+  <h1>Check de situation gratuit : bruit, transports publics, radon et haute tension</h1>
+  <p class="lead">Quatre indicateurs pour toute adresse en Suisse en quelques secondes, directement issus des géodonnées de la Confédération. Les heures d'ensoleillement, les dangers naturels et les projets de construction prévus figurent dans le rapport complet.</p>
+  <div class="tgrid">
+    <form class="order" id="qform" autocomplete="off" novalidate>
+      <label for="addr">Adresse</label>
+      <div class="ac"><input id="addr" type="text" placeholder="Rue, numéro, localité"><ul id="sugg" role="listbox" hidden></ul></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="btn" type="submit" id="go">Vérifier la situation</button>
+      <p class="pay">Gratuit, sans inscription. L'adresse n'est pas enregistrée.</p>
+    </form>
+    <div class="out" id="out" hidden>
+      <h2 id="olabel"></h2>
+      <div class="qc" id="qc"></div>
+      <p style="margin-top:16px"><a class="btn" href="/#bestellen">Commander le rapport complet · CHF {{PRICE}}</a></p>
+    </div>
+  </div>
+  <section class="prose" style="padding:0;max-width:none">
+    <h2>Ce que signifient les quatre valeurs</h2>
+    <h3>Bruit routier de jour</h3><p>Bruit du trafic routier modélisé en façade (sonBASE, Office fédéral de l'environnement). Dans les zones d'habitation, la valeur de planification est de 55 dB et la valeur limite d'immission de 60 dB. En dessous de 40 dB, un site est considéré comme calme.</p>
+    <h3>Niveau de desserte TP</h3><p>Les offices fédéraux répartissent la Suisse en quatre niveaux : A (très bonne desserte) à D (faible desserte). En dehors de ces niveaux, les transports publics passent rarement ou loin.</p>
+    <h3>Radon</h3><p>Probabilité que la valeur de référence de 300 becquerels par mètre cube soit dépassée dans un bâtiment (carte du radon de l'OFSP). En dessous de 10 %, elle est considérée comme faible. Seule une mesure apporte une certitude.</p>
+    <h3>Haute tension</h3><p>Distance à la ligne ou installation de plus de 36 kV la plus proche. À partir d'environ 300 m, l'exposition des lignes usuelles est inférieure à la valeur limite de l'installation selon l'ORNI de 1 microtesla.</p>
+    <h2>Ce que seul le rapport de situation montre</h2>
+    <ul><li>Heures d'ensoleillement pour chaque jour et par an, comparées à un site dégagé au même endroit</li><li>Projets prévus : plans sectoriels de la Confédération, grands projets, consultations en cours, extrait RDPPF</li><li>Dangers naturels, bruit ferroviaire et aérien, téléphonie mobile, données du bâtiment, une trentaine de cartes</li></ul>
+  </section>
+</div>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let picked = null, items = [], t;
+  $('addr').addEventListener('input', () => { picked = null; clearTimeout(t); const q = $('addr').value.trim(); if (q.length < 3) { $('sugg').hidden = true; return; }
+    t = setTimeout(async () => { items = await fetch('/api/search?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => []); if (!Array.isArray(items)) items = [];
+      $('sugg').innerHTML = items.map((x, i) => `<li data-i="${i}">${esc(x.label)}</li>`).join(''); $('sugg').hidden = !items.length;
+      $('sugg').querySelectorAll('li').forEach(li => li.onmousedown = e => { e.preventDefault(); picked = items[li.dataset.i]; $('addr').value = picked.label; $('sugg').hidden = true; }); }, 250); });
+  $('addr').addEventListener('blur', () => setTimeout(() => { $('sugg').hidden = true; }, 150));
+  const tile = (l, v, s, cls) => `<div><span>${l}</span><b>${esc(v)}</b>${cls ? `<i class="pill ${cls}">${{ g: 'bon', y: 'moyen', r: 'à vérifier' }[cls]}</i> ` : ''}<small>${esc(s)}</small></div>`;
+  $('qform').addEventListener('submit', async e => {
+    e.preventDefault(); $('err').hidden = true;
+    if (!picked) { $('err').textContent = 'Veuillez choisir l’adresse dans la liste de suggestions.'; $('err').hidden = false; return; }
+    $('go').disabled = true; $('go').textContent = 'Vérification …';
+    try {
+      const r = await fetch(`/api/quickcheck?E=${picked.E}&N=${picked.N}`); const d = await r.json(); if (!r.ok) throw new Error(d.error);
+      const rv = d.road.value ?? 0, pc = d.ptClass, pw = d.power;
+      $('olabel').textContent = picked.label;
+      $('qc').innerHTML = tile('Bruit routier de jour', d.road.text, 'Valeur de planification 55 dB, valeur limite 60 dB', rv < 50 ? 'g' : rv < 55 ? 'y' : 'r')
+        + tile('Niveau de desserte TP', pc ? `Niveau ${pc}` : 'aucun', 'A très bon à D faible', pc === 'A' || pc === 'B' ? 'g' : pc === 'C' ? 'y' : 'r')
+        + tile('Radon', d.radon != null ? `${d.radon} %` : 'n. v.', 'Wahrscheinlichkeit über 300 Bq/m³', d.radon == null ? '' : d.radon < 10 ? 'g' : d.radon <= 20 ? 'y' : 'r')
+        + tile('Haute tension', pw == null ? 'plus de 5 km' : pw >= 1000 ? `${(pw / 1000).toFixed(1)} km` : `${pw} m`, 'ligne ou installation de plus de 36 kV la plus proche', pw == null || pw >= 300 ? 'g' : pw >= 100 ? 'y' : 'r')
+        + `<div class="locked"><span>Heures d’ensoleillement</span><b>? h / an</b><small>avec terrain, bâtiments et météo</small></div><div class="locked"><span>Projets prévus</span><b>? projets</b><small>plans sectoriels, grands projets, consultations</small></div>`;
+      $('out').hidden = false; $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (x) { $('err').textContent = x.message || 'Erreur'; $('err').hidden = false; }
+    $('go').disabled = false; $('go').textContent = 'Vérifier la situation';
+  });
+})();
+</script>

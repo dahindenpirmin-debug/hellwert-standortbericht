@@ -1,0 +1,29 @@
+<h1>Calculating the sunshine hours of an address: how many are good?</h1>
+<p class="lead">In Switzerland, open weather stations on the Plateau measure about 1,500 to 1,800 hours of sunshine per year, in Ticino and Valais over 2,000. A flat receives only part of that, because mountains, neighbouring buildings and trees cast shade. The comparison with an open site at the same location is therefore decisive.</p>
+
+<h2>Three quantities to keep apart</h2>
+<ol>
+<li><b>Astronomically possible sun:</b> the time between sunrise and sunset, about 4,450 hours per year. It only applies with a flat horizon and a clear sky.</li>
+<li><b>Sun with horizon:</b> what remains after mountains, hills, buildings and trees. On a valley floor several hours per day are often missing in winter.</li>
+<li><b>Expected sunshine duration:</b> further reduced by cloud and fog, from MeteoSwiss measured monthly values (norm 1991–2020).</li>
+</ol>
+
+<h2>How many sunshine hours are good?</h2>
+<p>Absolute numbers are hard to compare because the weather varies strongly by region. The share relative to an open site, i.e. the nearby measuring station, is more meaningful:</p>
+<table>
+<thead><tr><th>Share of an open site</th><th>Assessment</th></tr></thead>
+<tbody>
+<tr><td>over 90 %</td><td>very sunny, practically open</td></tr>
+<tr><td>75–90 %</td><td>sunny</td></tr>
+<tr><td>55–75 %</td><td>medium, noticeable shade at certain times</td></tr>
+<tr><td>35–55 %</td><td>rather shady</td></tr>
+<tr><td>under 35 %</td><td>shady</td></tr>
+</tbody>
+</table>
+<p>The location report uses the same classification. It does not replace a standard, but makes addresses in different regions comparable.</p>
+
+<h2>Winter sun according to EN 17037</h2>
+<p>The European daylight standard EN 17037 recommends that a main living room receives at least 1.5 hours of direct sun on one day between 1 February and 21 March. 3 hours count as a medium level, 4 hours as a high level. Winter sun is often more important than the annual total, as it affects heating costs and well-being.</p>
+
+<h2>How it is calculated</h2>
+<p>From the swissALTI3D elevation model, the height to which the terrain rises into the sky up to 50 km away is determined in many directions. Nearby buildings and trees come from the swissSURFACE3D surface model. The sun's path for every day runs against this horizon minute by minute. A free first impression: the <a href="/tools/sonnenstand">sun position calculator</a> shows the astronomical path of the sun for any date.</p>

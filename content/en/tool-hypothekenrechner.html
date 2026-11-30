@@ -1,0 +1,68 @@
+<div class="toolwrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/tools">Tools</a> › Mortgage calculator</nav>
+  <h1>Mortgage calculator: affordability and equity</h1>
+  <p class="lead">Work out in a minute whether a property can be financed under the usual rules of Swiss banks: loan-to-value, hard equity, amortisation and affordability at an imputed interest rate.</p>
+  <div class="tgrid">
+    <form class="order" id="f" novalidate>
+      <label for="price">Purchase price (CHF)</label><input id="price" type="number" value="1200000" step="10000" min="0">
+      <label for="equity">Total equity (CHF)</label><input id="equity" type="number" value="260000" step="5000" min="0">
+      <label for="pk">of which pension fund withdrawal (CHF)</label><input id="pk" type="number" value="0" step="5000" min="0">
+      <label for="income">Gross household income per year (CHF)</label><input id="income" type="number" value="220000" step="5000" min="0">
+      <div class="row">
+        <div><label for="rate">Actual interest rate (%)</label><input id="rate" type="number" value="1.8" step="0.05" min="0"></div>
+        <div><label for="calc">Imputed interest rate (%)</label><input id="calc" type="number" value="5" step="0.25" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label for="side">Running costs (% of price)</label><input id="side" type="number" value="1" step="0.1" min="0"></div>
+        <div><label for="years">Amortisation of 2nd mortgage (years)</label><input id="years" type="number" value="15" step="1" min="1"></div>
+      </div>
+    </form>
+    <div class="out">
+      <h2>Result</h2>
+      <dl class="kv">
+        <dt>Mortgage</dt><dd id="o_mort"></dd>
+        <dt>Loan-to-value</dt><dd id="o_ltv"></dd>
+        <dt>1st mortgage (up to 66.7 %)</dt><dd id="o_h1"></dd>
+        <dt>2nd mortgage</dt><dd id="o_h2"></dd>
+        <dt>Hard equity</dt><dd id="o_hard"></dd>
+        <dt>Amortisation per year</dt><dd id="o_amo"></dd>
+      </dl>
+      <h2 style="margin-top:18px">Affordability</h2>
+      <div class="meter"><i id="o_bar"></i></div>
+      <dl class="kv"><dt>Share of income (max. 33 %)</dt><dd class="big" id="o_trag"></dd></dl>
+      <p id="o_verdict" style="margin:6px 0 14px"></p>
+      <dl class="kv">
+        <dt>Actual costs per month</dt><dd id="o_month"></dd>
+        <dt>Highest affordable purchase price</dt><dd id="o_max"></dd>
+      </dl>
+      <p class="small" style="color:var(--muted);margin-top:14px">Simplified calculation based on the usual guidelines (banks' self-regulation). Some banks calculate differently. Not financial advice.</p>
+    </div>
+  </div>
+  <section class="prose" style="padding:0;max-width:none">
+    <h2>How Swiss banks calculate affordability</h2>
+    <p>The bank checks whether housing costs would remain affordable at higher interest rates. To do so, it calculates with an <b>imputed interest rate of usually 5 %</b> on the entire mortgage, plus <b>running costs of about 1 %</b> of the purchase price per year and the <b>amortisation</b> of the second mortgage. As a rule, this total may not exceed <b>one third</b> of gross income.</p>
+    <h3>Equity</h3><p>At least 20 % of the purchase price must come from equity. At least 10 % must be “hard” equity, i.e. not from the pension fund (early withdrawal). Pillar 3a, savings and gifts count as hard equity.</p>
+    <h3>First and second mortgage</h3><p>Up to two thirds of the lending value counts as the first mortgage. The part above it, the second mortgage, must normally be repaid within 15 years or by retirement, directly or indirectly via pillar 3a.</p>
+    <h3>Location counts too</h3><p>Banks value the property themselves. Noise, natural hazards and planned projects nearby can lower the lending value. The <a href="/">location report</a> shows these points before you meet the bank.</p>
+  </section>
+</div>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), chf = v => 'CHF ' + Math.round(v).toLocaleString('de-CH'), pct = v => (100 * v).toFixed(1) + ' %';
+  function calc() {
+    const P = +$('price').value || 0, EM = +$('equity').value || 0, PK = Math.min(+$('pk').value || 0, EM), Y = +$('income').value || 0;
+    const r = (+$('rate').value || 0) / 100, k = (+$('calc').value || 0) / 100, side = (+$('side').value || 0) / 100, yrs = Math.max(1, +$('years').value || 15);
+    const M = Math.max(0, P - EM), ltv = P ? M / P : 0, h1 = Math.min(M, P * 2 / 3), h2 = Math.max(0, M - h1), amo = h2 / yrs, hard = P ? (EM - PK) / P : 0;
+    const cost = M * k + P * side + amo, trag = Y ? cost / Y : 0;
+    const maxP = (() => { let lo = 0, hi = 2e7; for (let i = 0; i < 60; i++) { const p = (lo + hi) / 2, m = Math.max(0, p - EM), a = Math.max(0, m - p * 2 / 3) / yrs, c = m * k + p * side + a; if (c <= Y / 3 && m <= 0.8 * p && (EM - PK) >= 0.1 * p) lo = p; else hi = p; } return lo; })();
+    $('o_mort').textContent = chf(M); $('o_ltv').textContent = pct(ltv); $('o_h1').textContent = chf(h1); $('o_h2').textContent = chf(h2);
+    $('o_hard').textContent = pct(hard); $('o_amo').textContent = chf(amo);
+    $('o_trag').textContent = pct(trag); $('o_bar').style.width = Math.min(100, trag / 0.5 * 100) + '%';
+    $('o_bar').style.background = trag <= 0.33 ? '#3f8f5f' : trag <= 0.38 ? '#e0a10b' : '#c8553d';
+    const issues = []; if (ltv > 0.8) issues.push('loan-to-value above 80 %'); if (hard < 0.1) issues.push('hard equity below 10 %'); if (trag > 0.33) issues.push('affordability above 33 %');
+    $('o_verdict').innerHTML = issues.length ? `<span class="pill r">critical</span> ${issues.join(', ')}.` : '<span class="pill g">affordable</span> All three rules are met.';
+    $('o_month').textContent = chf((M * r + P * side + amo) / 12); $('o_max').textContent = chf(Math.floor(maxP / 1000) * 1000);
+  }
+  document.querySelectorAll('#f input').forEach(i => i.addEventListener('input', calc)); calc();
+})();
+</script>

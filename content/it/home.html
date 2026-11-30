@@ -1,0 +1,108 @@
+<section class="hero hero2" id="bestellen">
+  <div class="hero-text">
+    <p class="eyebrow">Rapporto sulla posizione per ogni indirizzo in Svizzera</p>
+    <h1>Ciò che caratterizza questo indirizzo, prima di firmare.</h1>
+    <p class="lead">Ore di sole per ogni giorno, rumore, radiazioni, pericoli naturali e progetti edilizi pianificati nei dintorni. {{BRAND}} calcola il rapporto dai dati ufficiali della Confederazione e valuta ogni cifra: buono, medio o da verificare meglio.</p>
+    <ul class="ticks"><li>Sette temi con semaforo su una sola pagina</li><li>Ore di sole a confronto con una posizione libera</li><li>Progetti pianificati, estratto RDPP, consultazioni</li><li>PDF in pochi minuti, CHF {{PRICE}}</li></ul>
+  </div>
+  <form class="order" id="order" autocomplete="off" novalidate aria-label="Ordina il rapporto sulla posizione">
+    <div class="banner" id="testBanner" hidden>Modalità test: non viene effettuato alcun pagamento.</div>
+    <label for="addr">Indirizzo</label>
+    <div class="ac">
+      <input id="addr" type="text" placeholder="Via, numero, località" aria-autocomplete="list" aria-controls="sugg" required>
+      <ul id="sugg" role="listbox" hidden></ul>
+    </div>
+    <p class="hint" id="picked" hidden></p>
+    <div class="row">
+      <div><label for="floor">Piano</label><select id="floor"><option value="EG">Pianterreno</option><option value="1. OG" selected>1° piano</option><option value="2. OG">2° piano</option><option value="3. OG">3° piano</option><option value="4. OG">4° piano</option><option value="5. OG">5° piano</option></select></div>
+      <div><label for="email">E-mail <span class="opt">per l'invio</span></label><input id="email" type="email" placeholder="nome@esempio.ch"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="waiver"><span>Accetto le <a href="/agb" target="_blank">CG</a> e chiedo che il rapporto venga allestito subito. Prendo atto che un eventuale diritto di revoca decade.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Ordina il rapporto · CHF {{PRICE}}</button>
+    <p class="pay">Pagamento sicuro tramite Stripe: carta, TWINT, Apple Pay. Senza conto, senza abbonamento.</p>
+    <p class="pay"><a href="/tools/lage-check">Prima provate gratis: check della posizione con quattro indicatori →</a></p>
+  </form>
+</section>
+
+<section class="trust" aria-label="Fonti dei dati">
+  <span>Dati ufficiali di</span><b>swisstopo</b><b>MeteoSvizzera</b><b>UFAM</b><b>UFE</b><b>UFCOM</b><b>ARE</b><b>Catasto RDPP</b>
+</section>
+
+<section class="band showcase">
+  <div>
+    <p class="eyebrow">Pagina 2 di ogni rapporto</p>
+    <h2>In sintesi: sette temi, valutati con chiarezza</h2>
+    <p class="sub">Nessun muro di cifre. Ogni tema riceve un semaforo, il messaggio principale in una frase e una scala che mostra dove si colloca l'indirizzo a confronto. Seguono i prossimi passi, ad esempio una consultazione in corso su un progetto edilizio.</p>
+    <ul class="themes">
+      <li><svg><use href="/img/icons.svg#i-sun"/></svg><span><b>Sole e luce</b>Ore all'anno, confrontate con una posizione libera nello stesso luogo</span></li>
+      <li><svg><use href="/img/icons.svg#i-noise"/></svg><span><b>Quiete</b>Strada, ferrovia, aerei rispetto ai valori limite</span></li>
+      <li><svg><use href="/img/icons.svg#i-crane"/></svg><span><b>Cambiamenti futuri</b>Piani settoriali, grandi progetti, consultazioni</span></li>
+      <li><svg><use href="/img/icons.svg#i-hazard"/></svg><span><b>Pericoli naturali</b>Piene, colate detritiche, radon, terremoti</span></li>
+      <li><svg><use href="/img/icons.svg#i-transit"/></svg><span><b>Collegamenti</b>Classe di qualità TP, tempi di viaggio, fibra ottica</span></li>
+      <li><svg><use href="/img/icons.svg#i-radio"/></svg><span><b>Radiazioni</b>Alta tensione e telefonia mobile nelle vicinanze</span></li>
+      <li><svg><use href="/img/icons.svg#i-house"/></svg><span><b>Edificio e quartiere</b>Anno di costruzione, riscaldamento, zona edificabile, densità</span></li>
+    </ul>
+    <p><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">Vedere un rapporto di esempio (PDF)</a></p>
+  </div>
+  <div class="pages">
+    <img src="/img/muster-deckblatt.jpg" alt="Copertina di un rapporto con foto aerea, particelle e ore di sole" width="900" height="1274" loading="lazy">
+    <img src="/img/muster-auf-einen-blick.jpg" alt="Pagina «In sintesi»: sette temi con semaforo e scala di confronto" width="900" height="1274" loading="lazy">
+  </div>
+</section>
+
+<section class="band figure">
+  <div>
+    <h2>Ore di sole confrontabili</h2>
+    <p class="sub">{{BRAND}} calcola il percorso del sole per tutti i 365 giorni rispetto all'orizzonte dal modello altimetrico della Confederazione, agli edifici e agli alberi nel raggio di 100 m e al tempo misurato. Il risultato non resta isolato: viene confrontato con una posizione libera nello stesso luogo.</p>
+    <ul class="facts">
+      <li><b>365 giorni</b><span>primo e ultimo sole sul posto</span></li>
+      <li><b>50 km</b><span>orizzonte lontano da swissALTI3D</span></li>
+      <li><b>100 m</b><span>edifici e alberi da swissSURFACE3D</span></li>
+      <li><b>1991–2020</b><span>norma di soleggiamento di MeteoSvizzera</span></li>
+    </ul>
+  </div>
+  <figure><img src="/img/hero.svg" alt="Illustrazione: percorso del sole d'estate e d'inverno sopra un indirizzo" width="640" height="480" loading="lazy"><figcaption>Sole estivo e invernale sopra l'orizzonte di un indirizzo.</figcaption></figure>
+</section>
+
+<section class="band tools" id="tools">
+  <h2>Strumenti gratuiti</h2>
+  <p class="sub">Risposte rapide senza ordinare.</p>
+  <div class="cards">
+    <a class="card tool" href="/tools/lage-check"><svg><use href="/img/icons.svg#i-check"/></svg><h3>Check della posizione gratuito</h3><p>Rumore stradale, classe di qualità TP, radon e distanza dalla linea ad alta tensione più vicina per ogni indirizzo, in pochi secondi.</p><span>Verificare l'indirizzo →</span></a>
+    <a class="card tool" href="/tools/hypothekenrechner"><svg><use href="/img/icons.svg#i-calc"/></svg><h3>Calcolatore ipotecario e sostenibilità</h3><p>Capitale proprio, anticipo e sostenibilità secondo le regole delle banche svizzere, con i costi d'interesse mensili.</p><span>Calcola ora →</span></a>
+    <a class="card tool" href="/tools/sonnenstand"><svg><use href="/img/icons.svg#i-compass"/></svg><h3>Posizione del sole e durata del giorno</h3><p>Alba, tramonto, altezza e direzione del sole per ogni luogo e ogni data in Svizzera.</p><span>Calcola la posizione del sole →</span></a>
+  </div>
+</section>
+
+<section class="band who">
+  <h2>Per chi è utile il rapporto</h2>
+  <div class="grid">
+    <article><h3>Acquirenti</h3><p>La posizione non si può ristrutturare. Verificate sole invernale, rumore, pericoli e progetti pianificati prima di fare un'offerta, e trattate con argomenti documentati.</p></article>
+    <article><h3>Inquilini</h3><p>Se l'appartamento ha sole a dicembre e quanto è rumorosa la strada di notte non lo dice nessun annuncio. Il rapporto sì.</p></article>
+    <article><h3>Committenti e progettazione</h3><p>Tabella dell'orizzonte per simulazioni solari, irraggiamento su tetto e facciata per mese, estratto RDPP e piani settoriali nei dintorni.</p></article>
+    <article><h3>Agenti immobiliari, banche, periti</h3><p>Rapporti con il proprio logo, pacchetti, ordini multipli e API per il proprio software. <a href="/firmen">Offerta per aziende</a></p></article>
+  </div>
+</section>
+
+<section id="ablauf" class="steps">
+  <h2>Come funziona</h2>
+  <ol>
+    <li><h3>Scegliere l'indirizzo</h3><p>Digitate l'indirizzo e scegliete il risultato dal registro ufficiale. Il piano determina l'altezza degli occhi per il calcolo del sole.</p></li>
+    <li><h3>Pagare</h3><p>Il pagamento avviene tramite Stripe. Non vediamo né salviamo dati di carte.</p></li>
+    <li><h3>Scaricare il rapporto</h3><p>Il rapporto viene calcolato subito dopo il pagamento. Lo scaricate nel browser e lo ricevete anche per e-mail.</p></li>
+  </ol>
+</section>
+
+<section class="band" id="wissen">
+  <h2>Tutto sulla posizione</h2>
+  <p class="sub">Cosa significano le cifre e a cosa prestare attenzione prima di acquistare o affittare.</p>
+  <div class="cards">{{ARTICLES}}</div>
+</section>
+
+<section id="fragen" class="faq">
+  <h2>Domande frequenti</h2>
+  {{FAQ}}
+  <p class="small">Altre domande: <a href="mailto:{{MAIL}}">{{MAIL}}</a>. Se un rapporto non può essere consegnato per motivi tecnici, rimborsiamo l'importo.</p>
+</section>
+<script src="/app.js" defer></script>

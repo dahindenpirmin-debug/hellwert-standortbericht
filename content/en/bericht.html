@@ -1,0 +1,68 @@
+<div class="status"><div class="card">
+  <h1 id="title">Your report is being prepared</h1>
+  <p id="addr"></p>
+  <div class="bar" id="bar"><i id="fill"></i></div>
+  <p id="step" aria-live="polite">Checking payment …</p>
+  <div id="ready" hidden>
+    <p id="dlmsg" class="small" aria-live="polite"></p>
+    <p><a class="btn" id="dl" href="#" download>Download report (PDF)</a></p>
+    <label for="link" class="lbl">Link to your report</label>
+    <div class="copyrow"><input id="link" type="text" readonly aria-describedby="valid"><button class="btn ghost" type="button" id="copy">Copy link</button></div>
+    <p class="small" id="copied" aria-live="polite"></p>
+    <p class="small" id="valid"></p>
+    <p id="mail" class="small" hidden></p>
+  </div>
+  <div id="gone" hidden>
+    <p>This download link has expired. You also received the report by e-mail when you ordered.</p>
+    <p class="small">Need it again? Write to <a href="mailto:{{MAIL}}">{{MAIL}}</a> and give the address of the report.</p>
+  </div>
+</div></div>
+<style>
+.status .lbl { display: block; font-weight: 600; margin: 18px 0 6px }
+.copyrow { display: flex; gap: 8px } .copyrow input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; background: #f6f8f9 }
+#copied { color: #3f8f5f; min-height: 1.2em; margin: 6px 0 0 }
+@media (max-width: 520px) { .copyrow { flex-direction: column } }
+</style>
+<script>
+(function () {
+  const id = location.pathname.split('/').pop(), $ = i => document.getElementById(i);
+  const day = s => new Date(s).toLocaleDateString('de-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  let tries = 0, done = false;
+  // Link automatisch in die Zwischenablage (klappt nicht in jedem Browser ohne Klick; dann per Knopf)
+  async function copy(auto) {
+    try { await navigator.clipboard.writeText($('link').value); $('copied').textContent = auto ? 'The link has been copied to the clipboard.' : 'Link copied.'; return true; }
+    catch { $('link').select(); if (!auto) { try { document.execCommand('copy'); $('copied').textContent = 'Link copied.'; } catch { $('copied').textContent = 'Please select the link and copy it.'; } } return false; }
+  }
+  $('copy').onclick = () => copy(false);
+  $('link').onfocus = () => $('link').select();
+  function showReady(o) {
+    if (done) return; done = true;
+    $('title').textContent = 'Your report is ready'; $('fill').style.width = '100%'; $('step').hidden = true; $('bar').hidden = true;
+    const pdf = '/api/order/' + id + '/pdf'; $('dl').href = pdf; $('link').value = location.origin + '/bericht/' + id; $('ready').hidden = false;
+    $('valid').textContent = o.expiresAt ? `The link is valid until ${day(o.expiresAt)}. Save the PDF for later.` : '';
+    if (o.mailed) { $('mail').textContent = 'Also sent by e-mail to ' + o.email + '.'; $('mail').hidden = false; }
+    else if (o.email) { $('mail').textContent = 'A copy will be sent by e-mail to ' + o.email + '.'; $('mail').hidden = false; }
+    // Automatischer Download nur beim ersten Öffnen nach der Fertigstellung
+    let first = true; try { first = !localStorage.getItem('dl-' + id); localStorage.setItem('dl-' + id, '1'); } catch { /* privat */ }
+    if (first) { $('dlmsg').textContent = 'The download starts automatically. If not, click the button.'; const a = document.createElement('a'); a.href = pdf; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }
+    copy(true);
+  }
+  async function poll() {
+    let o; try { o = await fetch('/api/order/' + id).then(r => r.json()); } catch { return setTimeout(poll, 3000); }
+    if (o.error) { $('title').textContent = 'Order not found'; $('step').textContent = ''; $('bar').hidden = true; return; }
+    $('addr').textContent = o.label + ' · ' + o.floor;
+    if (o.status === 'ready' && o.expired) { $('title').textContent = 'Link expired'; $('step').hidden = true; $('bar').hidden = true; $('gone').hidden = false; return; }
+    if (o.status === 'ready') return showReady(o);
+    if (o.status === 'failed') {
+      $('title').textContent = 'The report could not be produced';
+      $('step').innerHTML = 'The federal geoservices did not respond. <a href="#" id="retry">Try again</a> or write to us and we will refund the amount.';
+      $('retry').onclick = async e => { e.preventDefault(); await fetch('/api/order/' + id + '/retry', { method: 'POST' }); $('title').textContent = 'Your report is being calculated'; poll(); };
+      return;
+    }
+    if (!o.paid) { $('step').textContent = ++tries > 40 ? 'The payment has not been confirmed yet. With TWINT and bank transfer this can take a few minutes.' : 'Checking payment …'; }
+    else { $('title').textContent = 'Your report is being calculated'; $('fill').style.width = Math.max(4, o.progress) + '%'; $('step').textContent = Math.max(4, o.progress) + ' % … You can leave this page open; the download starts automatically.'; }
+    setTimeout(poll, o.paid ? 1500 : 3000);
+  }
+  poll();
+})();
+</script>

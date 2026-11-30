@@ -64,3 +64,9 @@ footer { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:24px } foote
 .order input[type=number], .order input[type=date] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); font: inherit; background: var(--bg); color: var(--ink) }
 .qc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; margin-top: 12px } .qc div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px } .qc b { display: block; font-size: 1.35rem; color: var(--ink); margin: 2px 0 } .qc small { color: var(--ink2) } .qc span { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em }
 .locked { position: relative; opacity: .55 } .locked::after { content: "im Bericht"; position: absolute; top: 10px; right: 12px; font-size: .75rem; color: var(--brand); font-weight: 700 }
+
+/* Sprachwahl */
+.top .lang { display: flex; gap: 2px; margin-left: 10px } .top .lang a { font-size: 12px; font-weight: 600; color: #6b7783; text-decoration: none; padding: 4px 6px; border-radius: 6px }
+.top .lang a[aria-current] { color: #0e5a63; background: #e6f0f1 }
+footer .lang { display: flex; flex-direction: row; gap: 10px; margin-top: 10px } footer .lang a { font-size: 12px; color: #6b7783 } footer .lang a[aria-current] { color: #0e5a63; font-weight: 700 }
+@media (max-width: 760px) { .top .lang { display: none } }

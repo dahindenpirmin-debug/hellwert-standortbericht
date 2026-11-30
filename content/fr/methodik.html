@@ -1,0 +1,54 @@
+<article class="prose">
+<nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Méthode</nav>
+<h1>Méthode et sources des données</h1>
+<p class="lead">{{BRAND}} calcule exclusivement à partir de géodonnées publiques de la Confédération. Cette page explique comment les chiffres du rapport sont obtenus et quelles sont leurs limites. État : {{UPDATED}}.</p>
+
+<h2>Ensoleillement</h2>
+<h3>Horizon du terrain</h3>
+<p>Depuis le site, deux profils altimétriques sont tirés dans 120 directions (tous les 3°) à partir du modèle numérique de terrain swissALTI3D : sur les premiers 2,5 km avec une maille de 20 mètres, puis jusqu'à 50 km avec une maille de 250 mètres. Entre les directions, l'interpolation est linéaire. Pour chaque point du profil, l'angle d'élévation au-dessus de la hauteur des yeux est calculé, corrigé de la courbure terrestre et de la réfraction standard. L'angle le plus grand par direction constitue l'horizon.</p>
+<h3>Objets proches</h3>
+<p>Les bâtiments, arbres et murs dans un rayon de 100 m proviennent du modèle de surface swissSURFACE3D (maille de 0,5 m). Tout ce qui se trouve à au moins 3 m au-dessus du sol est pris en compte. Le bâtiment du site lui-même est exclu.</p>
+<h3>Position du soleil</h3>
+<p>La position du soleil suit l'algorithme de la NOAA avec réfraction atmosphérique. Pour chacun des 365 jours, on vérifie toutes les 2 minutes si le soleil se trouve au-dessus de l'horizon dans la direction concernée. On en déduit le premier et le dernier soleil, les heures d'ensoleillement par jour et la somme annuelle. Toutes les heures sont indiquées en heure normale (HEC).</p>
+<h3>Hauteur des yeux</h3>
+<p>L'étage choisi détermine la hauteur des yeux : 1,6 m au rez-de-chaussée, plus 3 m par étage.</p>
+<h3>Météo</h3>
+<p>Le passage de la durée d'ensoleillement possible à la durée attendue repose sur des mesures : on utilise les sommes mensuelles homogènes de la durée d'ensoleillement 1991–2020 de la station la plus proche du réseau de mesures climatologiques suisse (NBCN), issues des données ouvertes de MétéoSuisse. Pour chaque mois, la moyenne des 30 années mesurées est divisée par la durée astronomiquement possible au lieu de la station. Cette part est appliquée au soleil visible à l'adresse. La station, la distance et la norme annuelle figurent dans le rapport. Si l'adresse se situe nettement plus haut ou plus bas que la station, la part de brouillard diffère. Il s'agit d'une moyenne statistique, pas d'une prévision.</p>
+<h3>Protocole des données</h3>
+<p>Chaque rapport contient un protocole des données : pour chaque indicateur, la valeur brute, le jeu de données, le type de requête et le moment de l'interrogation, avec un lien vers la requête effectuée. Aucune valeur n'est estimée ou complétée : si une source ne fournit rien, le rapport indique « aucune valeur ».</p>
+<h3>Classement selon EN 17037</h3>
+<p>La norme EN 17037 « Lumière naturelle dans les bâtiments » recommande pour une pièce de séjour principale au moins 1,5 heure de soleil direct un jour entre le 1er février et le 21 mars. 3 heures correspondent à un niveau moyen, 4 heures à un niveau élevé. Le rapport indique la valeur pour le 21 février.</p>
+
+<h2>Sources des données des autres chapitres</h2>
+<table>
+<thead><tr><th>Thème</th><th>Jeu de données</th><th>Éditeur</th></tr></thead>
+<tbody>
+<tr><td>Durée d'ensoleillement</td><td>Réseau de mesures climatologiques NBCN, séries mensuelles homogènes</td><td>MétéoSuisse</td></tr>
+<tr><td>Rayonnement solaire, rendement PV</td><td>Rayonnement solaire 30° et 90° sud</td><td>Office fédéral de l'énergie</td></tr>
+<tr><td>Bruit routier et ferroviaire</td><td>Base de données sur le bruit sonBASE, jour et nuit</td><td>Office fédéral de l'environnement</td></tr>
+<tr><td>Bruit des avions</td><td>Cadastre d'exposition au bruit des aérodromes civils</td><td>Office fédéral de l'aviation civile</td></tr>
+<tr><td>Temps de trajet, niveaux de desserte TP, zones à bâtir</td><td>Modèle national du trafic voyageurs, niveaux de desserte, zones à bâtir harmonisées</td><td>Office fédéral du développement territorial</td></tr>
+<tr><td>Arrêts</td><td>Arrêts des transports publics</td><td>Office fédéral des transports</td></tr>
+<tr><td>Téléphonie mobile, haut débit, antennes, émetteurs</td><td>Atlas du haut débit, emplacements des installations émettrices</td><td>Office fédéral de la communication</td></tr>
+<tr><td>Bâtiments</td><td>Registre fédéral des bâtiments et des logements</td><td>Office fédéral de la statistique</td></tr>
+<tr><td>Population</td><td>Statistique de la population et des ménages, grille hectométrique</td><td>Office fédéral de la statistique</td></tr>
+<tr><td>Accidents</td><td>Accidents de la circulation avec dommages corporels</td><td>Office fédéral des routes</td></tr>
+<tr><td>Inventaires de protection</td><td>IFP, ISOS, PBC</td><td>OFEV, Office fédéral de la culture, OFPP</td></tr>
+<tr><td>Haute tension</td><td>Installations électriques de plus de 36 kV</td><td>Office fédéral de l'énergie</td></tr>
+<tr><td>Protection d'urgence</td><td>Plans de zones autour des installations nucléaires</td><td>IFSN</td></tr>
+<tr><td>Séismes, avalanches, coulées de boue, eau</td><td>Zones sismiques SIA 261, SilvaProtect-CH, ruissellement, Aquaprotect</td><td>Office fédéral de l'environnement</td></tr>
+<tr><td>Radon</td><td>Carte du radon</td><td>Office fédéral de la santé publique</td></tr>
+</tbody>
+</table>
+<p>Toutes les données sont récupérées à nouveau via les géoservices de geo.admin.ch lors de l'établissement de chaque rapport. Les données matricielles (bruit, téléphonie mobile, haut débit, zone sismique, avalanches, coulées de boue, crues, ruissellement) sont lues à la cellule du point d'adresse. Cartes : © swisstopo.</p>
+
+<h2>Limites</h2>
+<ul>
+<li>Les montagnes au-delà de la frontière nationale ne sont pas contenues dans le modèle altimétrique suisse. Dans les régions frontalières, l'horizon lointain peut donc être trop bas.</li>
+<li>Les arbres sont considérés comme opaques. Les feuillus laissent passer la lumière en hiver ; la perte indiquée due aux objets proches est une estimation haute.</li>
+<li>Les constructions prévues et les changements postérieurs à l'état des données ne sont pas pris en compte.</li>
+<li>Les cartes des dangers de la Confédération sont des vues d'ensemble. Fait foi la carte des dangers du canton ou de la commune.</li>
+<li>Les valeurs de bruit sont des valeurs modélisées à l'extérieur, pas des mesures au bâtiment.</li>
+</ul>
+<p>Le rapport est une estimation fondée sur des modèles, à titre d'information générale. Il ne constitue pas une expertise et ne remplace ni la visite ni les renseignements de la commune, du canton ou de spécialistes.</p>
+</article>

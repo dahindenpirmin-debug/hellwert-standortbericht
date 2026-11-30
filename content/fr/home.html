@@ -1,0 +1,108 @@
+<section class="hero hero2" id="bestellen">
+  <div class="hero-text">
+    <p class="eyebrow">Rapport de situation pour toute adresse en Suisse</p>
+    <h1>Ce qui caractérise cette adresse, avant de signer.</h1>
+    <p class="lead">Heures d'ensoleillement pour chaque jour, bruit, rayonnement, dangers naturels et projets de construction prévus à proximité. {{BRAND}} calcule le rapport de situation à partir des données officielles de la Confédération et évalue chaque chiffre : bon, moyen ou à examiner de plus près.</p>
+    <ul class="ticks"><li>Sept thèmes avec code couleur sur une seule page</li><li>Heures d'ensoleillement comparées à un site dégagé</li><li>Projets prévus, extrait RDPPF, consultations</li><li>PDF en quelques minutes, CHF {{PRICE}}</li></ul>
+  </div>
+  <form class="order" id="order" autocomplete="off" novalidate aria-label="Commander le rapport de situation">
+    <div class="banner" id="testBanner" hidden>Mode test : aucun paiement n'est effectué.</div>
+    <label for="addr">Adresse</label>
+    <div class="ac">
+      <input id="addr" type="text" placeholder="Rue, numéro, localité" aria-autocomplete="list" aria-controls="sugg" required>
+      <ul id="sugg" role="listbox" hidden></ul>
+    </div>
+    <p class="hint" id="picked" hidden></p>
+    <div class="row">
+      <div><label for="floor">Étage</label><select id="floor"><option value="EG">Rez-de-chaussée</option><option value="1. OG" selected>1er étage</option><option value="2. OG">2e étage</option><option value="3. OG">3e étage</option><option value="4. OG">4e étage</option><option value="5. OG">5e étage</option></select></div>
+      <div><label for="email">E-mail <span class="opt">pour l'envoi</span></label><input id="email" type="email" placeholder="nom@exemple.ch"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="waiver"><span>J'accepte les <a href="/agb" target="_blank">CGV</a> et demande que le rapport soit établi immédiatement. Je prends acte qu'un éventuel droit de révocation s'éteint de ce fait.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Commander le rapport · CHF {{PRICE}}</button>
+    <p class="pay">Paiement sécurisé via Stripe : carte, TWINT, Apple Pay. Sans compte, sans abonnement.</p>
+    <p class="pay"><a href="/tools/lage-check">Tester d'abord gratuitement : check de situation avec quatre indicateurs →</a></p>
+  </form>
+</section>
+
+<section class="trust" aria-label="Sources des données">
+  <span>Données officielles de</span><b>swisstopo</b><b>MétéoSuisse</b><b>OFEV</b><b>OFEN</b><b>OFCOM</b><b>ARE</b><b>Cadastre RDPPF</b>
+</section>
+
+<section class="band showcase">
+  <div>
+    <p class="eyebrow">Page 2 de chaque rapport</p>
+    <h2>En un coup d'œil : sept thèmes clairement évalués</h2>
+    <p class="sub">Pas de mur de chiffres. Chaque thème reçoit un code couleur, l'essentiel en une phrase et une échelle qui montre où se situe l'adresse en comparaison. Suivent les prochaines étapes, par exemple une consultation en cours sur un projet de construction.</p>
+    <ul class="themes">
+      <li><svg><use href="/img/icons.svg#i-sun"/></svg><span><b>Soleil et lumière</b>Heures par an, comparées à un site dégagé au même endroit</span></li>
+      <li><svg><use href="/img/icons.svg#i-noise"/></svg><span><b>Calme</b>Route, rail, aviation par rapport aux valeurs limites</span></li>
+      <li><svg><use href="/img/icons.svg#i-crane"/></svg><span><b>Changements à venir</b>Plans sectoriels, grands projets, consultations</span></li>
+      <li><svg><use href="/img/icons.svg#i-hazard"/></svg><span><b>Dangers naturels</b>Crues, coulées de boue, radon, séismes</span></li>
+      <li><svg><use href="/img/icons.svg#i-transit"/></svg><span><b>Desserte</b>Niveau de desserte TP, temps de trajet, fibre optique</span></li>
+      <li><svg><use href="/img/icons.svg#i-radio"/></svg><span><b>Rayonnement</b>Haute tension et téléphonie mobile à proximité</span></li>
+      <li><svg><use href="/img/icons.svg#i-house"/></svg><span><b>Bâtiment et quartier</b>Année de construction, chauffage, zone à bâtir, densité</span></li>
+    </ul>
+    <p><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">Voir un exemple de rapport (PDF)</a></p>
+  </div>
+  <div class="pages">
+    <img src="/img/muster-deckblatt.jpg" alt="Page de couverture d'un rapport de situation avec photo aérienne, parcelles et heures d'ensoleillement" width="900" height="1274" loading="lazy">
+    <img src="/img/muster-auf-einen-blick.jpg" alt="Page « En un coup d'œil » : sept thèmes avec code couleur et échelle de comparaison" width="900" height="1274" loading="lazy">
+  </div>
+</section>
+
+<section class="band figure">
+  <div>
+    <h2>Des heures d'ensoleillement comparables</h2>
+    <p class="sub">{{BRAND}} calcule la course du soleil pour les 365 jours de l'année par rapport à l'horizon issu du modèle altimétrique de la Confédération, aux bâtiments et arbres dans un rayon de 100 m et à la météo mesurée. Le résultat n'est pas isolé : il est comparé à un site dégagé au même endroit.</p>
+    <ul class="facts">
+      <li><b>365 jours</b><span>premier et dernier soleil sur le site</span></li>
+      <li><b>50 km</b><span>horizon lointain issu de swissALTI3D</span></li>
+      <li><b>100 m</b><span>bâtiments et arbres issus de swissSURFACE3D</span></li>
+      <li><b>1991–2020</b><span>norme d'ensoleillement de MétéoSuisse</span></li>
+    </ul>
+  </div>
+  <figure><img src="/img/hero.svg" alt="Illustration : course du soleil en été et en hiver au-dessus d'une adresse" width="640" height="480" loading="lazy"><figcaption>Soleil d'été et d'hiver au-dessus de l'horizon d'une adresse.</figcaption></figure>
+</section>
+
+<section class="band tools" id="tools">
+  <h2>Outils gratuits</h2>
+  <p class="sub">Des réponses rapides sans commande.</p>
+  <div class="cards">
+    <a class="card tool" href="/tools/lage-check"><svg><use href="/img/icons.svg#i-check"/></svg><h3>Check de situation gratuit</h3><p>Bruit routier, niveau de desserte TP, radon et distance à la ligne à haute tension la plus proche pour toute adresse, en quelques secondes.</p><span>Vérifier une adresse →</span></a>
+    <a class="card tool" href="/tools/hypothekenrechner"><svg><use href="/img/icons.svg#i-calc"/></svg><h3>Calculateur hypothécaire et capacité financière</h3><p>Fonds propres, taux d'avance et capacité financière selon les règles des banques suisses, avec les frais d'intérêts par mois.</p><span>Calculer maintenant →</span></a>
+    <a class="card tool" href="/tools/sonnenstand"><svg><use href="/img/icons.svg#i-compass"/></svg><h3>Position du soleil et durée du jour</h3><p>Lever et coucher du soleil, hauteur et direction du soleil pour tout lieu et toute date en Suisse.</p><span>Calculer la position du soleil →</span></a>
+  </div>
+</section>
+
+<section class="band who">
+  <h2>Pour qui le rapport de situation est utile</h2>
+  <div class="grid">
+    <article><h3>Acheteuses et acheteurs</h3><p>La situation ne se rénove pas. Vérifiez le soleil d'hiver, le bruit, les dangers et les projets prévus avant de faire une offre, et négociez avec des arguments documentés.</p></article>
+    <article><h3>Locataires</h3><p>Si l'appartement a du soleil en décembre et à quel point la rue est bruyante la nuit, aucune annonce ne le dit. Le rapport, oui.</p></article>
+    <article><h3>Maîtres d'ouvrage et planification</h3><p>Tableau d'horizon pour les simulations solaires, rayonnement sur le toit et la façade par mois, extrait RDPPF et plans sectoriels à proximité.</p></article>
+    <article><h3>Courtiers, banques, experts</h3><p>Rapports sous votre propre logo, forfaits, commandes groupées et API pour votre logiciel. <a href="/firmen">Offre pour les entreprises</a></p></article>
+  </div>
+</section>
+
+<section id="ablauf" class="steps">
+  <h2>Comment ça marche</h2>
+  <ol>
+    <li><h3>Choisir l'adresse</h3><p>Saisissez l'adresse et choisissez le résultat dans le répertoire officiel. L'étage détermine la hauteur des yeux pour le calcul du soleil.</p></li>
+    <li><h3>Payer</h3><p>Le paiement passe par Stripe. Nous ne voyons ni n'enregistrons aucune donnée de carte.</p></li>
+    <li><h3>Télécharger le rapport</h3><p>Le rapport est calculé directement après le paiement. Vous le téléchargez dans le navigateur et le recevez en plus par e-mail.</p></li>
+  </ol>
+</section>
+
+<section class="band" id="wissen">
+  <h2>Tout savoir sur la situation</h2>
+  <p class="sub">Ce que signifient les chiffres et à quoi faire attention avant d'acheter ou de louer.</p>
+  <div class="cards">{{ARTICLES}}</div>
+</section>
+
+<section id="fragen" class="faq">
+  <h2>Questions fréquentes</h2>
+  {{FAQ}}
+  <p class="small">Autres questions : <a href="mailto:{{MAIL}}">{{MAIL}}</a>. Si un rapport ne peut pas être livré pour des raisons techniques, nous remboursons le montant.</p>
+</section>
+<script src="/app.js" defer></script>

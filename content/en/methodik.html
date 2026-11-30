@@ -1,0 +1,54 @@
+<article class="prose">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Method</nav>
+<h1>Method and data sources</h1>
+<p class="lead">{{BRAND}} calculates exclusively with publicly available federal geodata. This page explains how the figures in the report are produced and where their limits lie. As of: {{UPDATED}}.</p>
+
+<h2>Sunlight</h2>
+<h3>Terrain horizon</h3>
+<p>From the site, two elevation profiles are drawn in 120 directions (every 3°) from the swissALTI3D digital elevation model: a 20-metre grid for the first 2.5 km, then a 250-metre grid up to 50 km. Values between directions are interpolated linearly. For each profile point, the elevation angle above eye level is calculated, corrected for the earth's curvature and standard refraction. The largest angle per direction is the horizon.</p>
+<h3>Nearby objects</h3>
+<p>Buildings, trees and walls within 100 m come from the swissSURFACE3D surface model (0.5 m grid). Everything at least 3 m above the ground is taken into account. The building at the site itself is excluded.</p>
+<h3>Sun position</h3>
+<p>The sun position follows the NOAA algorithm with atmospheric refraction. For each of the 365 days, every 2 minutes it is checked whether the sun is above the horizon in the relevant direction. This yields the first and last sun, sunshine hours per day and the annual total. All times are given in standard time (CET).</p>
+<h3>Eye level</h3>
+<p>The floor selected sets the eye level: 1.6 m on the ground floor, plus 3 m per upper floor.</p>
+<h3>Weather</h3>
+<p>The step from possible to expected sunshine duration is based on measurements: the homogeneous monthly sunshine totals 1991–2020 of the nearest station of the Swiss climate network (NBCN) from MeteoSwiss open data are used. For each month, the average of the 30 measured years is divided by the astronomically possible duration at the station. This share is applied to the sun visible at the address. Station, distance and annual norm are given in the report. If the address is much higher or lower than the station, the share of fog differs. It is a statistical average, not a forecast.</p>
+<h3>Data log</h3>
+<p>Every report contains a data log: for each indicator the raw value, the data set, the type of query and the time of retrieval, with a link to the query executed. No values are estimated or filled in: if a source returns nothing, the report says “no value”.</p>
+<h3>Rating according to EN 17037</h3>
+<p>The standard EN 17037 “Daylight in buildings” recommends at least 1.5 hours of direct sun in a main living room on one day between 1 February and 21 March. 3 hours count as a medium level, 4 hours as a high level. The report shows the value for 21 February.</p>
+
+<h2>Data sources for the other chapters</h2>
+<table>
+<thead><tr><th>Topic</th><th>Data set</th><th>Publisher</th></tr></thead>
+<tbody>
+<tr><td>Sunshine duration</td><td>NBCN climate network, homogeneous monthly series</td><td>MeteoSwiss</td></tr>
+<tr><td>Solar radiation, PV yield</td><td>Solar radiation 30° and 90° south</td><td>Swiss Federal Office of Energy</td></tr>
+<tr><td>Road and rail noise</td><td>sonBASE noise database, day and night</td><td>Federal Office for the Environment</td></tr>
+<tr><td>Aircraft noise</td><td>Noise exposure cadastre of civil airfields</td><td>Federal Office of Civil Aviation</td></tr>
+<tr><td>Travel times, public transport classes, building zones</td><td>National passenger transport model, quality classes, harmonised building zones</td><td>Federal Office for Spatial Development</td></tr>
+<tr><td>Stops</td><td>Public transport stops</td><td>Federal Office of Transport</td></tr>
+<tr><td>Mobile, broadband, antennas, transmitters</td><td>Broadband atlas, locations of transmitter installations</td><td>Federal Office of Communications</td></tr>
+<tr><td>Buildings</td><td>Federal Register of Buildings and Dwellings</td><td>Federal Statistical Office</td></tr>
+<tr><td>Population</td><td>Population and household statistics, hectare grid</td><td>Federal Statistical Office</td></tr>
+<tr><td>Accidents</td><td>Road traffic accidents with personal injury</td><td>Federal Roads Office</td></tr>
+<tr><td>Protection inventories</td><td>FLI, ISOS, KGS</td><td>FOEN, Federal Office of Culture, FOCP</td></tr>
+<tr><td>Power lines</td><td>Electrical installations above 36 kV</td><td>Swiss Federal Office of Energy</td></tr>
+<tr><td>Emergency protection</td><td>Zone plans around nuclear installations</td><td>ENSI</td></tr>
+<tr><td>Earthquakes, avalanches, debris flows, water</td><td>SIA 261 seismic zones, SilvaProtect-CH, surface runoff, Aquaprotect</td><td>Federal Office for the Environment</td></tr>
+<tr><td>Radon</td><td>Radon map</td><td>Federal Office of Public Health</td></tr>
+</tbody>
+</table>
+<p>All data is retrieved fresh via the geo.admin.ch geoservices for every report. Raster data (noise, mobile, broadband, seismic zone, avalanches, debris flows, floods, surface runoff) is read at the grid cell of the address point. Maps: © swisstopo.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Mountains beyond the national border are not included in the Swiss elevation model. In border areas the distant horizon may therefore be too low.</li>
+<li>Trees are treated as opaque. Deciduous trees let light through in winter; the loss shown for nearby objects is an upper estimate.</li>
+<li>Planned buildings and changes after the data date are not taken into account.</li>
+<li>The federal hazard maps are overviews. The hazard map of the canton or municipality is binding.</li>
+<li>Noise values are modelled outdoor values, not measurements at the building.</li>
+</ul>
+<p>The report is a model-based estimate for general information. It is not an expert opinion and replaces neither a viewing nor information from the municipality, canton or specialists.</p>
+</article>

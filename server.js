@@ -85,20 +85,20 @@ app.get('/api/search', limit(40, 60000), async (req, res) => {
 });
 
 app.post('/api/checkout', limit(10, 600000), async (req, res) => {
-  const { label, E, N, floor, email, waiver } = req.body || {};
-  if (typeof label !== 'string' || label.length < 5 || label.length > 160 || !geo.inSwitzerland(+E, +N)) return res.status(400).json({ error: 'Bitte eine Adresse aus der Vorschlagsliste wählen.' });
+  const { label, E, N, floor, email, waiver } = req.body || {}, lang = ['fr', 'it', 'en'].includes(req.body?.lang) ? req.body.lang : 'de', M = require('./lib/i18n').MSG[lang];
+  if (typeof label !== 'string' || label.length < 5 || label.length > 160 || !geo.inSwitzerland(+E, +N)) return res.status(400).json({ error: M.pick });
   if (!(floor in FLOORS)) return res.status(400).json({ error: 'Ungültiges Stockwerk.' });
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'E-Mail-Adresse ungültig.' });
-  if (waiver !== true) return res.status(400).json({ error: 'Bitte bestätigen Sie die Bedingungen.' });
-  const o = orders.create({ label: label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +E, N: +N, floor, email: email || null, waiverAt: new Date().toISOString() });
-  const url = `${cfg.baseUrl}/bericht/${o.id}`;
+  if (waiver !== true) return res.status(400).json({ error: M.waiver });
+  const o = orders.create({ label: label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +E, N: +N, floor, email: email || null, lang, waiverAt: new Date().toISOString() });
+  const url = `${cfg.baseUrl}${lang === 'de' ? '' : '/' + lang}/bericht/${o.id}`;
   if (!stripe) {
-    if (!cfg.allowTestCheckout) return res.status(503).json({ error: 'Zahlung zurzeit nicht verfügbar.' });
+    if (!cfg.allowTestCheckout) return res.status(503).json({ error: M.payOff });
     markPaid(o.id, { test: true }); return res.json({ url });
   }
   try {
     const s = await stripe.checkout.sessions.create({
-      mode: 'payment', locale: 'de', client_reference_id: o.id, metadata: { orderId: o.id },
+      mode: 'payment', locale: lang, client_reference_id: o.id, metadata: { orderId: o.id },
       integration_identifier: FLOW.single,
       managed_payments: { enabled: false },   // HEMAPI AG verkauft selbst (kein Merchant of Record, kein 3.5%-Aufschlag)
       customer_email: email || undefined,
@@ -106,14 +106,14 @@ app.post('/api/checkout', limit(10, 600000), async (req, res) => {
       invoice_creation: { enabled: true, invoice_data: { description: `${cfg.brand}: Standortbericht ${o.label}`, metadata: { orderId: o.id },
         footer: `${cfg.company} · ${cfg.supportEmail}` } },
       line_items: [{ quantity: 1, price_data: { currency: cfg.currency, unit_amount: cfg.priceRappen,
-        product_data: { name: `${cfg.brand} – Standortbericht`, description: `${o.label} (${floor})` } } }],
+        product_data: { name: `${cfg.brand} – ${M.product}`, description: `${o.label} (${floor})` } } }],
       payment_intent_data: { description: `${cfg.brand}: ${o.label}`, metadata: { orderId: o.id } },
-      success_url: `${url}?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${cfg.baseUrl}/?abgebrochen=1`,
+      success_url: `${url}?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${cfg.baseUrl}${lang === 'de' ? '' : '/' + lang}/?abgebrochen=1`,
     });
     orders.update(o.id, { sessionId: s.id });
     res.json({ url: s.url });
   } catch (e) {
-    console.error('Stripe', e.message); res.status(502).json({ error: 'Zahlung konnte nicht gestartet werden.' });
+    console.error('Stripe', e.message); res.status(502).json({ error: M.payFail });
   }
 });
 
@@ -125,7 +125,7 @@ app.get('/api/order/:id', limit(120, 60000), async (req, res) => {
     try { const s = await stripe.checkout.sessions.retrieve(o.sessionId); if (s.payment_status === 'paid') markPaid(o.id, { email: s.customer_details?.email || o.email }); } catch { /* spaeter erneut */ }
   } else if (o.paid && o.status !== 'ready') fulfil(o.id);
   o = orders.get(o.id);
-  res.json({ label: o.label, floor: o.floor, paid: !!o.paid, status: o.status, progress: o.progress, step: o.step, email: o.email, mailed: !!o.mailed,
+  res.json({ label: o.label, floor: require('./lib/i18n').floorName(o.floor, o.lang), paid: !!o.paid, status: o.status, progress: o.progress, step: o.step, email: o.email, mailed: !!o.mailed,
     expiresAt: orders.expiresAt(o), expired: orders.expired(o) });
 });
 app.post('/api/order/:id/retry', limit(5, 600000), (req, res) => {
@@ -324,7 +324,7 @@ const pub = path.join(__dirname, 'public');
 const html = (res, body, maxAge = 3600) => res.set('Cache-Control', `public, max-age=${maxAge}`).type('html').send(body);
 for (const p of Object.keys(site.pages)) app.get(p, (req, res) => html(res, site.pages[p]()));
 app.get('/firma/:token', (req, res) => accounts.valid(req.params.token) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.accountPage()) : res.status(404).send('Nicht gefunden'));
-app.get('/bericht/:id', (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage()) : res.status(404).send('Nicht gefunden'));
+app.get(['/bericht/:id', '/:lang(fr|it|en)/bericht/:id'], (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage(req.params.lang || 'de')) : res.status(404).send('Not found'));
 app.use('/admin', require('./lib/admin').router);
 // taeglich: Berichte aelter als 12 Monate loeschen (Datenschutzerklaerung)
 setInterval(() => { try { orders.purgeOld(); } catch (e) { console.error('Aufraeumen', e.message); } }, 864e5).unref();
@@ -334,7 +334,7 @@ app.get('/robots.txt', (req, res) => res.type('text/plain').send(site.robots()))
 app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').send(site.llms()));
 app.use(express.static(pub, { maxAge: '7d' }));
 app.get('/healthz', (req, res) => res.json({ ok: true }));
-app.use((req, res) => res.status(404).type('html').send(site.pages['/']().replace('<main id="main">', '<main id="main"><p class="banner" style="margin:16px auto;max-width:800px">Diese Seite gibt es nicht. Hier ist die Startseite.</p>').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')));
+app.use((req, res) => res.status(404).type('html').send(site.notFoundPage(require('./lib/i18n').pick(req))));
 
 if (require.main === module) app.listen(cfg.port, () => console.log(`${cfg.brand} läuft auf ${cfg.baseUrl} (Port ${cfg.port})`));
 module.exports = app;

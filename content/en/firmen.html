@@ -1,0 +1,91 @@
+<section class="hero" id="angebot">
+  <div class="hero-text">
+    <p class="eyebrow">For estate agents, banks, valuers and insurers</p>
+    <h1>Location reports under your name.</h1>
+    <p class="lead">Your clients receive a report with your logo and contact details. You order individually, as a list or via API, and pay per report from a package, with no subscription.</p>
+    <ul class="ticks"><li>White label: your logo on every page</li><li>Extended licence for brochures, listings and valuations</li><li>Invoice to your company</li></ul>
+  </div>
+  <form class="order" id="b2b" autocomplete="off" novalidate aria-label="Open a business account">
+    <div class="banner" id="testBanner" hidden>Test mode: no payment will be taken.</div>
+    <label for="company">Company</label><input id="company" type="text" placeholder="Example Properties Ltd" required>
+    <label for="email">E-mail for access and invoices</label><input id="email" type="email" placeholder="name@company.ch" required>
+    <label for="contact">Contact line in the report <span class="opt">optional</span></label><input id="contact" type="text" placeholder="Anna Example · 044 000 00 00 · company.ch">
+    <label for="pkg">Package</label>
+    <select id="pkg"></select>
+    <label for="pay">Payment</label>
+    <select id="pay"><option value="card">Immediately: card, TWINT, Apple Pay</option><option value="invoice">By invoice, payable within 30 days</option></select>
+    <div id="billing" hidden>
+      <label for="bline">Billing address</label><input id="bline" type="text" placeholder="Street and number">
+      <div class="row"><div><input id="bpostal" type="text" placeholder="Postcode" inputmode="numeric"></div><div><input id="bcity" type="text" placeholder="Town"></div></div>
+      <p class="hint">Reports are credited once payment has been received.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="terms"><span>I accept the <a href="/agb" target="_blank">terms</a>.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Open a business account</button>
+    <p class="pay">Payment via Stripe, invoice as PDF. You then upload your logo in the business account.</p>
+  </form>
+</section>
+
+<section class="band">
+  <h2>What businesses get in addition</h2>
+  <div class="grid">
+    <article><b>1</b><h3>Your logo, your contact line</h3><p>The cover page, header and file name carry your brand. {{BRAND}} only appears in the footer as the source.</p></article>
+    <article><b>2</b><h3>Extended licence</h3><p>Charts, maps and indicators may be used in sales brochures, listings, valuations and loan applications.</p></article>
+    <article><b>3</b><h3>Bulk orders and portfolio</h3><p>Paste a list of addresses with your references and all reports are produced one after another. All of the account's reports in one place, available at any time.</p></article>
+    <article><b>4</b><h3>API and raw data</h3><p>Order reports from your software and fetch them as PDF and JSON. Every indicator with data set and query, for valuation models and databases.</p></article>
+    <article><b>5</b><h3>Plans and projects</h3><p>Major projects and sectoral plans nearby, ongoing consultations and a link to the official PLR extract. What will affect the value in five years is in the report.</p></article>
+    <article><b>6</b><h3>One page for your clients</h3><p>Seven topics with traffic lights and concrete next steps. This answers the most common questions from prospects before they are asked.</p></article>
+  </div>
+</section>
+
+<section class="band" id="pakete">
+  <h2>Packages</h2>
+  <p class="sub">One-off payment, no subscription. Unused reports never expire. Single report without an account: CHF {{PRICE}}.</p>
+  <div class="prose"><table><tr><th>Package</th><th>Price</th><th>per report</th><th></th></tr>{{PACKAGES}}</table></div>
+  <p class="small">Larger volumes, custom chapter selection or integration into your portal: <a href="mailto:{{MAIL}}">{{MAIL}}</a></p>
+</section>
+
+<section class="band" id="api">
+  <h2>The API in three calls</h2>
+  <p class="sub">The API key is in your business account. One report costs one credit; the calculation takes a few minutes.</p>
+  <div class="prose"><pre><code>curl -X POST {{BASE}}/api/v1/reports \
+  -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
+  -d '{"address":"Bahnhofstrasse 1 Zürich","floor":"EG","reference":"Property 4711"}'
+
+curl {{BASE}}/api/v1/reports/ID -H "Authorization: Bearer YOUR_KEY"        # status
+curl {{BASE}}/api/v1/reports/ID/pdf -H "Authorization: Bearer YOUR_KEY" -o report.pdf
+curl {{BASE}}/api/v1/reports/ID/data -H "Authorization: Bearer YOUR_KEY"   # all indicators as JSON</code></pre>
+  <p>Several addresses in one call: <code>{"reports":[{"address":"…","reference":"…"}, …]}</code>. Responses: 202 accepted, 402 insufficient credit, 409 report not ready yet.</p></div>
+</section>
+
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const [pk, cf] = await Promise.all([fetch('/api/b2b/packages').then(r => r.json()), fetch('/api/config').then(r => r.json()).catch(() => ({}))]);
+  if (cf.testMode) $('testBanner').hidden = false;
+  $('pkg').innerHTML = pk.map((p, i) => `<option value="${p.id}"${i === 1 ? ' selected' : ''}>${p.credits} reports · CHF ${p.price.toLocaleString('de-CH')} (CHF ${p.perReport.toFixed(2)} per report)</option>`).join('');
+  document.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { $('pkg').value = b.dataset.pkg; $('company').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const err = m => { $('err').textContent = m; $('err').hidden = !m; };
+  $('pay').addEventListener('change', () => { $('billing').hidden = $('pay').value !== 'invoice'; });
+  $('b2b').addEventListener('submit', async e => {
+    e.preventDefault(); err('');
+    if (!$('terms').checked) return err('Please accept the terms.');
+    const inv = $('pay').value === 'invoice';
+    if (inv && (!$('bline').value.trim() || !$('bpostal').value.trim() || !$('bcity').value.trim())) return err('Please enter the billing address.');
+    $('go').disabled = true;
+    try {
+      const r = await fetch('/api/b2b/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: $('company').value, email: $('email').value, contact: $('contact').value, pkg: $('pkg').value, terms: true,
+          pay: $('pay').value, billing: { line1: $('bline').value, postal: $('bpostal').value, city: $('bcity').value } }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Fehler');
+      // Auf Rechnung: ins Firmenkonto (Rechnung kommt per E-Mail); sonst zu Stripe Checkout
+      location.href = d.invoice ? `/firma/${d.token}?rechnung=1` : d.url;
+    } catch (x) { err(x.message); $('go').disabled = false; }
+  });
+})();
+</script>
+<style>
+#api pre { overflow-x: auto; max-width: 100%; background: #0f1d24; color: #e6eef0; padding: 14px 16px; border-radius: 8px; font-size: 13px; line-height: 1.5 }
+#api code { white-space: pre } #api p code { white-space: normal; word-break: break-all }
+#pakete table { width: 100% } #pakete td, #pakete th { padding: 8px 6px }
+</style>

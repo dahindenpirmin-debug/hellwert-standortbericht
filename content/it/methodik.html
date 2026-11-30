@@ -1,0 +1,54 @@
+<article class="prose">
+<nav class="crumbs" aria-label="Percorso"><a href="/">Inizio</a> › Metodo</nav>
+<h1>Metodo e fonti dei dati</h1>
+<p class="lead">{{BRAND}} calcola esclusivamente con geodati pubblici della Confederazione. Questa pagina spiega come nascono le cifre del rapporto e quali sono i loro limiti. Stato: {{UPDATED}}.</p>
+
+<h2>Soleggiamento</h2>
+<h3>Orizzonte del terreno</h3>
+<p>Dal luogo vengono tracciati in 120 direzioni (ogni 3°) due profili altimetrici dal modello digitale del terreno swissALTI3D: sui primi 2,5 km con maglia di 20 metri, poi fino a 50 km con maglia di 250 metri. Tra le direzioni si interpola linearmente. Per ogni punto del profilo si calcola l'angolo di elevazione sopra l'altezza degli occhi, corretto per la curvatura terrestre e la rifrazione standard. L'angolo maggiore per direzione è l'orizzonte.</p>
+<h3>Oggetti vicini</h3>
+<p>Edifici, alberi e muri nel raggio di 100 m provengono dal modello di superficie swissSURFACE3D (maglia di 0,5 m). Si considera tutto ciò che si trova ad almeno 3 m dal suolo. L'edificio sul posto stesso è escluso.</p>
+<h3>Posizione del sole</h3>
+<p>La posizione del sole segue l'algoritmo della NOAA con rifrazione atmosferica. Per ognuno dei 365 giorni si verifica ogni 2 minuti se il sole si trova sopra l'orizzonte nella rispettiva direzione. Ne risultano primo e ultimo sole, ore di sole al giorno e la somma annua. Tutti gli orari sono in ora normale (HEC).</p>
+<h3>Altezza degli occhi</h3>
+<p>Il piano scelto determina l'altezza degli occhi: 1,6 m al pianterreno, più 3 m per ogni piano.</p>
+<h3>Tempo</h3>
+<p>Il passaggio dalla durata possibile a quella attesa del soleggiamento si basa su misurazioni: si utilizzano le somme mensili omogenee della durata del soleggiamento 1991–2020 della stazione più vicina della rete di misurazione climatologica svizzera (NBCN), dai dati aperti di MeteoSvizzera. Per ogni mese la media dei 30 anni misurati viene divisa per la durata astronomicamente possibile nel luogo della stazione. Questa quota viene applicata al sole visibile all'indirizzo. Stazione, distanza e norma annua figurano nel rapporto. Se l'indirizzo è nettamente più in alto o più in basso della stazione, la quota di nebbia diverge. È una media statistica, non una previsione.</p>
+<h3>Protocollo dei dati</h3>
+<p>Ogni rapporto contiene un protocollo dei dati: per ogni indicatore il valore grezzo, il set di dati, il tipo di richiesta e il momento dell'interrogazione, con link alla richiesta eseguita. Nessun valore viene stimato o integrato: se una fonte non fornisce nulla, il rapporto indica «nessun valore».</p>
+<h3>Classificazione secondo EN 17037</h3>
+<p>La norma EN 17037 «Luce diurna negli edifici» raccomanda per un locale di soggiorno principale almeno 1,5 ore di sole diretto in un giorno tra il 1° febbraio e il 21 marzo. 3 ore corrispondono a un livello medio, 4 ore a un livello elevato. Il rapporto indica il valore per il 21 febbraio.</p>
+
+<h2>Fonti dei dati degli altri capitoli</h2>
+<table>
+<thead><tr><th>Tema</th><th>Set di dati</th><th>Editore</th></tr></thead>
+<tbody>
+<tr><td>Durata del soleggiamento</td><td>Rete di misurazione climatologica NBCN, serie mensili omogenee</td><td>MeteoSvizzera</td></tr>
+<tr><td>Irraggiamento solare, resa FV</td><td>Irraggiamento solare 30° e 90° sud</td><td>Ufficio federale dell'energia</td></tr>
+<tr><td>Rumore stradale e ferroviario</td><td>Banca dati sul rumore sonBASE, giorno e notte</td><td>Ufficio federale dell'ambiente</td></tr>
+<tr><td>Rumore degli aerei</td><td>Catasto dell'esposizione al rumore degli aerodromi civili</td><td>Ufficio federale dell'aviazione civile</td></tr>
+<tr><td>Tempi di viaggio, classi di qualità TP, zone edificabili</td><td>Modello nazionale del traffico viaggiatori, classi di qualità, zone edificabili armonizzate</td><td>Ufficio federale dello sviluppo territoriale</td></tr>
+<tr><td>Fermate</td><td>Fermate dei trasporti pubblici</td><td>Ufficio federale dei trasporti</td></tr>
+<tr><td>Telefonia mobile, banda larga, antenne, emittenti</td><td>Atlante della banda larga, ubicazioni degli impianti emittenti</td><td>Ufficio federale delle comunicazioni</td></tr>
+<tr><td>Edifici</td><td>Registro federale degli edifici e delle abitazioni</td><td>Ufficio federale di statistica</td></tr>
+<tr><td>Popolazione</td><td>Statistica della popolazione e delle economie domestiche, griglia ettometrica</td><td>Ufficio federale di statistica</td></tr>
+<tr><td>Incidenti</td><td>Incidenti stradali con danni alle persone</td><td>Ufficio federale delle strade</td></tr>
+<tr><td>Inventari di protezione</td><td>IFP, ISOS, PBC</td><td>UFAM, Ufficio federale della cultura, UFPP</td></tr>
+<tr><td>Alta tensione</td><td>Impianti elettrici oltre 36 kV</td><td>Ufficio federale dell'energia</td></tr>
+<tr><td>Protezione d'emergenza</td><td>Piani delle zone attorno agli impianti nucleari</td><td>IFSN</td></tr>
+<tr><td>Terremoti, valanghe, colate detritiche, acqua</td><td>Zone sismiche SIA 261, SilvaProtect-CH, deflusso superficiale, Aquaprotect</td><td>Ufficio federale dell'ambiente</td></tr>
+<tr><td>Radon</td><td>Carta del radon</td><td>Ufficio federale della sanità pubblica</td></tr>
+</tbody>
+</table>
+<p>Tutti i dati vengono richiamati di nuovo tramite i geoservizi di geo.admin.ch all'allestimento di ogni rapporto. I dati raster (rumore, telefonia mobile, banda larga, zona sismica, valanghe, colate detritiche, piene, deflusso superficiale) vengono letti nella cella del punto d'indirizzo. Carte: © swisstopo.</p>
+
+<h2>Limiti</h2>
+<ul>
+<li>Le montagne oltre il confine nazionale non sono contenute nel modello altimetrico svizzero. Nelle zone di confine l'orizzonte lontano può quindi risultare troppo basso.</li>
+<li>Gli alberi sono considerati opachi. Le latifoglie lasciano passare la luce in inverno; la perdita indicata dovuta agli oggetti vicini è una stima per eccesso.</li>
+<li>Le costruzioni pianificate e i cambiamenti successivi allo stato dei dati non sono considerati.</li>
+<li>Le carte dei pericoli della Confederazione sono panoramiche. Fa stato la carta dei pericoli del cantone o del comune.</li>
+<li>I valori di rumore sono valori modellizzati all'aperto, non misurazioni all'edificio.</li>
+</ul>
+<p>Il rapporto è una stima basata su modelli a scopo informativo. Non è una perizia e non sostituisce né la visita né le informazioni del comune, del cantone o di specialisti.</p>
+</article>

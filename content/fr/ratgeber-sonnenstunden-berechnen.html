@@ -1,0 +1,29 @@
+<h1>Calculer les heures d'ensoleillement d'une adresse : combien sont suffisantes ?</h1>
+<p class="lead">En Suisse, les stations météorologiques dégagées du Plateau mesurent environ 1'500 à 1'800 heures de soleil par an, au Tessin et en Valais plus de 2'000. Un appartement n'en reçoit qu'une partie, car les montagnes, les bâtiments voisins et les arbres font de l'ombre. La comparaison avec un site dégagé au même endroit est donc décisive.</p>
+
+<h2>Trois grandeurs à distinguer</h2>
+<ol>
+<li><b>Soleil astronomiquement possible :</b> le temps entre le lever et le coucher du soleil, environ 4'450 heures par an. Il ne s'applique qu'avec un horizon plat et un ciel clair.</li>
+<li><b>Soleil avec horizon :</b> ce qui reste après les montagnes, collines, bâtiments et arbres. En fond de vallée, il manque souvent plusieurs heures par jour en hiver.</li>
+<li><b>Durée d'ensoleillement attendue :</b> réduite en plus par la nébulosité et le brouillard, à partir des valeurs mensuelles mesurées par MétéoSuisse (norme 1991–2020).</li>
+</ol>
+
+<h2>Combien d'heures de soleil sont bonnes ?</h2>
+<p>Les chiffres absolus sont difficiles à comparer, car la météo varie fortement selon les régions. La part par rapport à un site dégagé, c'est-à-dire à la station de mesure proche, est plus parlante :</p>
+<table>
+<thead><tr><th>Part d'un site dégagé</th><th>Évaluation</th></tr></thead>
+<tbody>
+<tr><td>plus de 90 %</td><td>très ensoleillé, pratiquement dégagé</td></tr>
+<tr><td>75–90 %</td><td>ensoleillé</td></tr>
+<tr><td>55–75 %</td><td>moyen, ombre sensible à certains moments</td></tr>
+<tr><td>35–55 %</td><td>plutôt ombragé</td></tr>
+<tr><td>moins de 35 %</td><td>ombragé</td></tr>
+</tbody>
+</table>
+<p>Le rapport de situation utilise aussi cette classification. Elle ne remplace pas une norme, mais rend comparables des adresses dans différentes régions.</p>
+
+<h2>Soleil d'hiver selon EN 17037</h2>
+<p>La norme européenne sur la lumière naturelle EN 17037 recommande qu'une pièce de séjour principale reçoive au moins 1,5 heure de soleil direct un jour entre le 1er février et le 21 mars. 3 heures correspondent à un niveau moyen, 4 heures à un niveau élevé. Le soleil d'hiver est souvent plus important que la somme annuelle, car il influence les frais de chauffage et le bien-être.</p>
+
+<h2>Comment le calcul est effectué</h2>
+<p>À partir du modèle altimétrique swissALTI3D, on détermine dans de nombreuses directions à quelle hauteur le terrain s'élève dans le ciel jusqu'à 50 km. Les bâtiments et arbres proches proviennent du modèle de surface swissSURFACE3D. La course du soleil de chaque jour est confrontée à cet horizon minute par minute. Une première impression gratuite : le <a href="/tools/sonnenstand">calculateur de position du soleil</a> montre la course astronomique du soleil pour chaque date.</p>

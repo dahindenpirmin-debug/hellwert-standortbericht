@@ -1,0 +1,76 @@
+<div class="toolwrap">
+  <nav class="crumbs" aria-label="Percorso"><a href="/">Inizio</a> › <a href="/tools">Strumenti</a> › Posizione del sole</nav>
+  <h1>Calcolare la posizione del sole: alba, altezza e direzione</h1>
+  <p class="lead">Per ogni indirizzo in Svizzera e ogni data: quando sorge il sole, quanto è alto e da quale direzione splende. Il calcolo è astronomico, quindi senza montagne né edifici.</p>
+  <div class="tgrid">
+    <form class="order" id="sf" autocomplete="off" novalidate>
+      <label for="addr">Indirizzo o luogo</label>
+      <div class="ac"><input id="addr" type="text" placeholder="p. es. Piazza della Stazione Lugano"><ul id="sugg" role="listbox" hidden></ul></div>
+      <label for="date">Data</label><input id="date" type="date">
+      <p class="hint">Scelta rapida: <a href="#" data-d="06-21">21 giugno</a> · <a href="#" data-d="12-21">21 dicembre</a> · <a href="#" data-d="03-20">Equinozio</a></p>
+    </form>
+    <div class="out">
+      <h2 id="title">Lucerna</h2>
+      <dl class="kv">
+        <dt>Alba</dt><dd id="rise"></dd><dt>Tramonto</dt><dd id="set"></dd><dt>Durata del giorno</dt><dd id="len"></dd>
+        <dt>Altezza massima del sole</dt><dd id="noon"></dd><dt>Direzione alba / tramonto</dt><dd id="az"></dd>
+      </dl>
+      <div id="chart" style="margin-top:14px"></div>
+      <p class="small" style="color:var(--muted)">Ora locale (HEC/HEEC). Montagne ed edifici riducono la durata effettiva del soleggiamento, spesso di ore. Il vero sole al vostro indirizzo per tutti i 365 giorni è indicato nel <a href="/">rapporto sulla posizione</a>.</p>
+    </div>
+  </div>
+  <section class="prose" style="padding:0;max-width:none">
+    <h2>Perché l'alba astronomica non basta</h2>
+    <p>Sull'Altopiano le colline coprono spesso il sole al mattino per 20–60 minuti, nelle valli d'inverno anche per diverse ore. A ciò si aggiungono edifici vicini e alberi. Per un appartamento conta quindi non l'alba, ma il primo sole alla finestra.</p>
+    <h2>Altezza del sole nel corso dell'anno</h2>
+    <p>In Svizzera il 21 giugno a mezzogiorno il sole raggiunge circa 65°, il 21 dicembre solo 19–20°. Un orizzonte di 15° a sud basta allora a coprire quasi del tutto il sole invernale.</p>
+  </section>
+</div>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let loc = { lat: 47.0502, lon: 8.3093, label: 'Luzern' };
+  const rad = Math.PI / 180;
+  function pos(d, lat, lon) { // NOAA
+    const jd = d.getTime() / 864e5 + 2440587.5, T = (jd - 2451545) / 36525;
+    const L0 = (280.46646 + T * (36000.76983 + 3.032e-4 * T)) % 360, M = 357.52911 + T * (35999.05029 - 1.537e-4 * T), e = 0.016708634 - T * (4.2037e-5 + 1.267e-7 * T);
+    const C = Math.sin(M * rad) * (1.914602 - T * (0.004817 + 1.4e-5 * T)) + Math.sin(2 * M * rad) * (0.019993 - 1.01e-4 * T) + Math.sin(3 * M * rad) * 2.89e-4;
+    const om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * Math.sin(om * rad), eps = 23 + (26 + (21.448 - T * (46.815 + T * (5.9e-4 - T * 1.813e-3))) / 60) / 60 + 0.00256 * Math.cos(om * rad);
+    const dec = Math.asin(Math.sin(eps * rad) * Math.sin(lam * rad)), y = Math.tan(eps * rad / 2) ** 2;
+    const eqt = 4 / rad * (y * Math.sin(2 * L0 * rad) - 2 * e * Math.sin(M * rad) + 4 * e * y * Math.sin(M * rad) * Math.cos(2 * L0 * rad) - 0.5 * y * y * Math.sin(4 * L0 * rad) - 1.25 * e * e * Math.sin(2 * M * rad));
+    const mins = d.getUTCHours() * 60 + d.getUTCMinutes(), tst = (mins + eqt + 4 * lon + 1440) % 1440, ha = (tst / 4 - 180) * rad;
+    const cz = Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha), z = Math.acos(Math.max(-1, Math.min(1, cz)));
+    let az = Math.acos(Math.max(-1, Math.min(1, (Math.sin(lat * rad) * Math.cos(z) - Math.sin(dec)) / (Math.cos(lat * rad) * Math.sin(z))))) / rad;
+    az = ha > 0 ? (az + 180) % 360 : (540 - az) % 360;
+    return { el: 90 - z / rad, az };
+  }
+  const fmt = d => d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' });
+  const dir = a => ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(a / 45) % 8];
+  function run() {
+    const ds = $('date').value; if (!ds) return;
+    const base = new Date(ds + 'T00:00:00Z').getTime() - 2 * 3600e3, pts = [];
+    for (let m = 0; m <= 28 * 60; m += 2) { const t = new Date(base + m * 6e4), p = pos(t, loc.lat, loc.lon); pts.push({ t, ...p }); }
+    const day = pts.filter(p => p.t.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }) === ds);
+    const up = day.filter(p => p.el > -0.833), rise = up[0], set = up[up.length - 1], top = day.reduce((a, b) => b.el > a.el ? b : a);
+    $('title').textContent = loc.label;
+    $('rise').textContent = rise ? fmt(rise.t) : '–'; $('set').textContent = set ? fmt(set.t) : '–';
+    const L = rise && set ? (set.t - rise.t) / 6e4 : 0; $('len').textContent = `${Math.floor(L / 60)} h ${String(Math.round(L % 60)).padStart(2, '0')}`;
+    $('noon').textContent = `${top.el.toFixed(1)}° alle ${fmt(top.t)}`; $('az').textContent = rise ? `${Math.round(rise.az)}° ${dir(rise.az)} / ${Math.round(set.az)}° ${dir(set.az)}` : '–';
+    const W = 560, H = 220, x = a => 20 + (a - 30) / 300 * (W - 40), yv = e => H - 24 - e / 70 * (H - 40);
+    const path = up.map((p, i) => `${i ? 'L' : 'M'}${x(p.az).toFixed(1)},${yv(Math.max(0, p.el)).toFixed(1)}`).join('');
+    const labels = [['E', 90], ['SE', 135], ['S', 180], ['SO', 225], ['O', 270]].map(([l, a]) => `<text x="${x(a)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#8793a0">${l}</text>`).join('');
+    const grid = [0, 20, 40, 60].map(e => `<line x1="20" x2="${W - 20}" y1="${yv(e)}" y2="${yv(e)}" stroke="#dfe5ea"/><text x="2" y="${yv(e) + 4}" font-size="11" fill="#8793a0">${e}°</text>`).join('');
+    $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sonnenbahn am gewählten Datum">${grid}${labels}<path d="${path}" fill="none" stroke="#f0a202" stroke-width="3"/><circle cx="${x(top.az)}" cy="${yv(top.el)}" r="6" fill="#f0a202"/></svg>`;
+  }
+  const today = new Date(); $('date').value = today.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+  document.querySelectorAll('[data-d]').forEach(a => a.onclick = e => { e.preventDefault(); $('date').value = today.getFullYear() + '-' + a.dataset.d; run(); });
+  $('date').addEventListener('input', run);
+  let items = [], t;
+  $('addr').addEventListener('input', () => { clearTimeout(t); const q = $('addr').value.trim(); if (q.length < 3) { $('sugg').hidden = true; return; }
+    t = setTimeout(async () => { items = await fetch('/api/search?q=' + encodeURIComponent(q)).then(r => r.json()).catch(() => []); if (!Array.isArray(items)) items = [];
+      $('sugg').innerHTML = items.map((x, i) => `<li data-i="${i}">${esc(x.label)}</li>`).join(''); $('sugg').hidden = !items.length;
+      $('sugg').querySelectorAll('li').forEach(li => li.onmousedown = e => { e.preventDefault(); const it = items[li.dataset.i]; loc = { lat: it.lat, lon: it.lon, label: it.label }; $('addr').value = it.label; $('sugg').hidden = true; run(); }); }, 250); });
+  $('addr').addEventListener('blur', () => setTimeout(() => { $('sugg').hidden = true; }, 150));
+  run();
+})();
+</script>

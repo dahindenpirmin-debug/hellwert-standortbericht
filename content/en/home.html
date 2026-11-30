@@ -1,0 +1,108 @@
+<section class="hero hero2" id="bestellen">
+  <div class="hero-text">
+    <p class="eyebrow">Location report for any Swiss address</p>
+    <h1>What defines this address, before you sign.</h1>
+    <p class="lead">Sunshine hours for every day, noise, radiation, natural hazards and planned building projects nearby. {{BRAND}} calculates the location report from official federal data and rates every figure: good, medium or worth a closer look.</p>
+    <ul class="ticks"><li>Seven topics with a traffic light on one page</li><li>Sunshine hours compared with an open site</li><li>Planned projects, PLR extract, public consultations</li><li>PDF within minutes, CHF {{PRICE}}</li></ul>
+  </div>
+  <form class="order" id="order" autocomplete="off" novalidate aria-label="Order location report">
+    <div class="banner" id="testBanner" hidden>Test mode: no payment will be taken.</div>
+    <label for="addr">Address</label>
+    <div class="ac">
+      <input id="addr" type="text" placeholder="Street, number, town" aria-autocomplete="list" aria-controls="sugg" required>
+      <ul id="sugg" role="listbox" hidden></ul>
+    </div>
+    <p class="hint" id="picked" hidden></p>
+    <div class="row">
+      <div><label for="floor">Floor</label><select id="floor"><option value="EG">Ground floor</option><option value="1. OG" selected>1st floor</option><option value="2. OG">2nd floor</option><option value="3. OG">3rd floor</option><option value="4. OG">4th floor</option><option value="5. OG">5th floor</option></select></div>
+      <div><label for="email">E-mail <span class="opt">for delivery</span></label><input id="email" type="email" placeholder="name@example.ch"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="waiver"><span>I accept the <a href="/agb" target="_blank">terms</a> and request that the report be produced immediately. I understand that any right of withdrawal therefore lapses.</span></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="go">Order report · CHF {{PRICE}}</button>
+    <p class="pay">Secure payment via Stripe: card, TWINT, Apple Pay. No account, no subscription.</p>
+    <p class="pay"><a href="/tools/lage-check">Try it free first: location check with four indicators →</a></p>
+  </form>
+</section>
+
+<section class="trust" aria-label="Data sources">
+  <span>Official data from</span><b>swisstopo</b><b>MeteoSwiss</b><b>FOEN</b><b>SFOE</b><b>OFCOM</b><b>ARE</b><b>PLR cadastre</b>
+</section>
+
+<section class="band showcase">
+  <div>
+    <p class="eyebrow">Page 2 of every report</p>
+    <h2>At a glance: seven topics, clearly rated</h2>
+    <p class="sub">No wall of numbers. Each topic gets a traffic light, the key message in one sentence and a scale showing where the address stands in comparison. Below are the next steps, for example an ongoing public consultation on a building project.</p>
+    <ul class="themes">
+      <li><svg><use href="/img/icons.svg#i-sun"/></svg><span><b>Sun and light</b>Hours per year, compared with an open site at the same location</span></li>
+      <li><svg><use href="/img/icons.svg#i-noise"/></svg><span><b>Quiet</b>Road, rail, aircraft against the legal limits</span></li>
+      <li><svg><use href="/img/icons.svg#i-crane"/></svg><span><b>Future changes</b>Sectoral plans, major projects, consultations</span></li>
+      <li><svg><use href="/img/icons.svg#i-hazard"/></svg><span><b>Natural hazards</b>Floods, debris flows, radon, earthquakes</span></li>
+      <li><svg><use href="/img/icons.svg#i-transit"/></svg><span><b>Transport links</b>Public transport class, travel times, fibre</span></li>
+      <li><svg><use href="/img/icons.svg#i-radio"/></svg><span><b>Radiation</b>Power lines and mobile masts nearby</span></li>
+      <li><svg><use href="/img/icons.svg#i-house"/></svg><span><b>Building and neighbourhood</b>Year built, heating, building zone, density</span></li>
+    </ul>
+    <p><a class="btn ghost" href="/muster.pdf" target="_blank" rel="noopener">View a sample report (PDF)</a></p>
+  </div>
+  <div class="pages">
+    <img src="/img/muster-deckblatt.jpg" alt="Cover of a location report with aerial photo, plots and sunshine hours" width="900" height="1274" loading="lazy">
+    <img src="/img/muster-auf-einen-blick.jpg" alt="Page “At a glance”: seven topics with traffic lights and comparison scale" width="900" height="1274" loading="lazy">
+  </div>
+</section>
+
+<section class="band figure">
+  <div>
+    <h2>Sunshine hours you can compare</h2>
+    <p class="sub">{{BRAND}} calculates the sun's path for all 365 days against the horizon from the federal elevation model, against buildings and trees within 100 m and against measured weather. The result does not stand alone: it is compared with an open site at the same location.</p>
+    <ul class="facts">
+      <li><b>365 days</b><span>first and last sun at the site</span></li>
+      <li><b>50 km</b><span>distant horizon from swissALTI3D</span></li>
+      <li><b>100 m</b><span>buildings and trees from swissSURFACE3D</span></li>
+      <li><b>1991–2020</b><span>sunshine norm from MeteoSwiss</span></li>
+    </ul>
+  </div>
+  <figure><img src="/img/hero.svg" alt="Illustration: path of the sun in summer and winter above an address" width="640" height="480" loading="lazy"><figcaption>Summer and winter sun above the horizon of an address.</figcaption></figure>
+</section>
+
+<section class="band tools" id="tools">
+  <h2>Free tools</h2>
+  <p class="sub">Quick answers without ordering.</p>
+  <div class="cards">
+    <a class="card tool" href="/tools/lage-check"><svg><use href="/img/icons.svg#i-check"/></svg><h3>Free location check</h3><p>Road noise, public transport class, radon and distance to the nearest high-voltage line for any address, in seconds.</p><span>Check an address →</span></a>
+    <a class="card tool" href="/tools/hypothekenrechner"><svg><use href="/img/icons.svg#i-calc"/></svg><h3>Mortgage and affordability calculator</h3><p>Equity, loan-to-value and affordability according to Swiss bank rules, with monthly interest costs.</p><span>Calculate now →</span></a>
+    <a class="card tool" href="/tools/sonnenstand"><svg><use href="/img/icons.svg#i-compass"/></svg><h3>Sun position and day length</h3><p>Sunrise, sunset, sun height and compass direction for any place and date in Switzerland.</p><span>Calculate sun position →</span></a>
+  </div>
+</section>
+
+<section class="band who">
+  <h2>Who the location report is for</h2>
+  <div class="grid">
+    <article><h3>Buyers</h3><p>You cannot renovate the location. Check winter sun, noise, hazards and planned projects before you make an offer, and negotiate with documented points.</p></article>
+    <article><h3>Tenants</h3><p>No listing tells you whether the flat gets sun in December or how loud the street is at night. The report does.</p></article>
+    <article><h3>Developers and planners</h3><p>Horizon table for solar simulations, monthly radiation on roof and façade, PLR extract and sectoral plans nearby.</p></article>
+    <article><h3>Estate agents, banks, valuers</h3><p>Reports under your own logo, package prices, bulk orders and an API for your own software. <a href="/firmen">Offer for businesses</a></p></article>
+  </div>
+</section>
+
+<section id="ablauf" class="steps">
+  <h2>How it works</h2>
+  <ol>
+    <li><h3>Choose the address</h3><p>Type the address and select the match from the official register. The floor sets the eye level for the sun calculation.</p></li>
+    <li><h3>Pay</h3><p>Payment is handled by Stripe. We neither see nor store any card details.</p></li>
+    <li><h3>Download the report</h3><p>The report is calculated right after payment. You download it in your browser and also receive it by e-mail.</p></li>
+  </ol>
+</section>
+
+<section class="band" id="wissen">
+  <h2>Knowledge about location</h2>
+  <p class="sub">What the figures mean and what to look out for before buying or renting.</p>
+  <div class="cards">{{ARTICLES}}</div>
+</section>
+
+<section id="fragen" class="faq">
+  <h2>Frequently asked questions</h2>
+  {{FAQ}}
+  <p class="small">More questions: <a href="mailto:{{MAIL}}">{{MAIL}}</a>. If a report cannot be delivered for technical reasons, we refund the amount.</p>
+</section>
+<script src="/app.js" defer></script>
