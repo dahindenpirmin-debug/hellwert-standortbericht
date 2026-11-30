@@ -7,6 +7,7 @@
     <button class="btn" type="submit">Suchen</button>
   </form>
   <p class="hint" id="cnt"></p>
+  <p class="hint"><a href="#" id="tm">Testmail senden</a> <span id="tmmsg"></span></p>
   <p class="err" id="err" role="alert" hidden></p>
   <div class="tbl"><table id="tbl"></table></div>
 
@@ -49,6 +50,8 @@
       load();
     } catch (x) { err(x.message); }
   });
+  $('tm').onclick = async e => { e.preventDefault(); const to = prompt('Testmail senden an:'); if (!to) return; $('tmmsg').textContent = 'wird gesendet …';
+    try { await post('/admin/api/testmail', { email: to }); $('tmmsg').textContent = 'Gesendet an ' + to + '. Bitte Posteingang prüfen.'; } catch (x) { $('tmmsg').textContent = x.message; } };
   $('sf').addEventListener('submit', e => { e.preventDefault(); load(); });
   load();
   fetch('/admin/api/accounts').then(r => r.json()).then(a => {

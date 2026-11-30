@@ -32,11 +32,16 @@ services:
         sync: false        # zuerst sk_test_...
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      # E-Mail-Versand ueber Hostpoint (Postfach info@lagebild-schweiz.ch); nur das Passwort wird in Render eingetragen
       - key: SMTP_HOST
-        sync: false
+        value: "asmtp.mail.hostpoint.ch"
       - key: SMTP_PORT
-        value: "587"
+        value: "465"
+      - key: SMTP_SECURE
+        value: "1"
       - key: SMTP_USER
-        sync: false
+        value: "info@lagebild-schweiz.ch"
+      - key: MAIL_FROM
+        value: "\"Lagebild\" <info@lagebild-schweiz.ch>"
       - key: SMTP_PASS
         sync: false
