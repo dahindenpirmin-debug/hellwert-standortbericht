@@ -322,7 +322,7 @@ app.get('/api/v1/reports/:id/data', apiAuth, (req, res) => { const o = apiOrder(
 // --- Seiten (serverseitig gerendert, siehe lib/site.js) ---
 const site = require('./lib/site');
 const pub = path.join(__dirname, 'public');
-const html = (res, body, maxAge = 3600) => res.set('Cache-Control', `public, max-age=${maxAge}`).type('html').send(body);
+const html = (res, body, maxAge = 300) => res.set('Cache-Control', `public, max-age=${maxAge}`).type('html').send(body);
 for (const p of Object.keys(site.pages)) app.get(p, (req, res) => html(res, site.pages[p]()));
 app.get('/firma/:token', (req, res) => accounts.valid(req.params.token) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.accountPage()) : res.status(404).send('Nicht gefunden'));
 app.get(['/bericht/:id', '/:lang(fr|it|en)/bericht/:id'], (req, res) => orders.valid(req.params.id) ? res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').type('html').send(site.statusPage(req.params.lang || 'de')) : res.status(404).send('Not found'));
