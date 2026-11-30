@@ -14,6 +14,12 @@
   <h2 style="margin-top:34px">Firmenkonten</h2>
   <div class="tbl"><table id="acc"></table></div>
 
+  <h2 style="margin-top:34px">Bauregeln vorab erfassen</h2>
+  <p class="hint">Liest die Reglemente der grössten Deutschschweizer Gemeinden (alle Zonen) und speichert sie. Läuft im Hintergrund auf dem Server und stoppt beim Budget. Bereits erfasste Gemeinden werden übersprungen.</p>
+  <p><label style="display:inline-block;width:auto">Budget USD <input id="bbB" value="190" style="width:80px"></label>
+    <button class="btn small" id="bbStart" type="button">Starten</button> <button class="btn small" id="bbStop" type="button">Anhalten</button> <span id="bbS"></span></p>
+  <pre id="bbLog" style="max-height:260px;overflow:auto;font-size:12px;background:#f6f6f4;padding:10px;border-radius:8px;white-space:pre-wrap"></pre>
+
   <h2 style="margin-top:34px">Bauregeln je Gemeinde</h2>
   <p class="hint">Kanton Luzern: Kennzahlen kommen aus dem kantonalen Zonenplan. Übrige Kantone: Mit ANTHROPIC_API_KEY in Render liest Lagebild das Reglement der Gemeinde beim ersten Auftrag automatisch und speichert die Werte. Hier erscheinen nur Fälle, in denen das nicht ging; Werte lassen sich auch von Hand ergänzen oder korrigieren (gleiche Zone erneut speichern). Danach beim Auftrag «Neu erstellen» und «Neu senden».</p>
   <div class="tbl"><table id="bro"></table></div>
@@ -100,6 +106,12 @@
   $('brf').addEventListener('submit', async e => { e.preventDefault(); err(''); const d = Object.fromEntries(new FormData($('brf')));
     try { await post('/admin/api/bauregeln', d); $('brf').reset(); loadBR(); } catch (x) { err(x.message); } });
   loadBR();
+  const bb = async () => { try { const j = await (await fetch('/admin/api/bzr-batch')).json();
+    $('bbS').textContent = `${j.running ? 'läuft' + (j.current ? ' – ' + j.current : '') : 'gestoppt'} · ${j.ok} Gemeinden, ${j.zones} Zonen · übersprungen ${j.skipped} · Fehler ${j.errors} · USD ${j.spent}${j.budget ? ' von ' + j.budget : ''}`;
+    $('bbLog').textContent = j.tail.join('\n'); } catch {} };
+  $('bbStart').onclick = async () => { await post('/admin/api/bzr-batch/start', { budget: +$('bbB').value }); setTimeout(bb, 1500); };
+  $('bbStop').onclick = async () => { await post('/admin/api/bzr-batch/stop'); setTimeout(bb, 1500); };
+  bb(); setInterval(bb, 15000);
   fetch('/admin/api/accounts').then(r => r.json()).then(a => {
     $('acc').innerHTML = '<tr><th>Eröffnet</th><th>Firma</th><th>E-Mail</th><th>Guthaben</th><th>Berichte</th><th>Käufe</th><th></th></tr>' + (a.map(x => `<tr><td>${d(x.createdAt)}</td><td>${esc(x.company)}</td><td>${esc(x.email)}</td><td>${x.credits}${x.pendingInvoice ? '<div class="mut">Rechnung offen</div>' : ''}</td><td>${x.orders}</td><td>${x.purchases}</td><td class="act"><a href="/firma/${x.token}" target="_blank" rel="noopener">Portal öffnen</a></td></tr>`).join('') || '<tr><td colspan="7">Noch keine Firmenkonten.</td></tr>');
   });
