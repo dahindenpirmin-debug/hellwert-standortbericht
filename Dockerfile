@@ -7,5 +7,5 @@ COPY . .
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/app/data
 VOLUME /app/data
 EXPOSE 3000
-USER pwuser
+# Kein USER pwuser: Render-Disks werden als root gemountet, sonst fehlen Schreibrechte auf /app/data
 CMD ["node", "server.js"]
