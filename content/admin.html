@@ -20,6 +20,21 @@
   <h2 style="margin-top:34px">Firmenkonten</h2>
   <div class="tbl"><table id="acc"></table></div>
 
+  <h2 style="margin-top:34px">Besucher und Kampagnen</h2>
+  <p class="hint">Gezählt werden Seitenaufrufe ohne Cookies und ohne gespeicherte IP-Adressen. Besucher = verschiedene Geräte pro Tag. Suchmaschinen-Roboter zählen nicht.
+    Zeitraum <select id="stD" style="width:auto"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option></select> <span id="stSum"></span></p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+    <div style="overflow:auto;max-height:320px"><table id="stDays"></table></div>
+    <div style="overflow:auto;max-height:320px"><table id="stSrc"></table></div>
+    <div style="overflow:auto;max-height:320px"><table id="stPages"></table></div>
+  </div>
+
+  <h2 style="margin-top:34px">Akquise</h2>
+  <p class="hint">Angeschriebene Firmen mit persönlichem Link für einen Gratisbericht. Pro Zeile: Mail im eigenen Mailprogramm öffnen (Absender info@lagebild-schweiz.ch wählen), senden, dann «gesendet» anklicken.
+    Die Spalten rechts zeigen, ob der Link geöffnet und der Gratisbericht bezogen wurde. Liste laden: <input type="file" id="akFile" accept=".json,application/json" style="width:auto;display:inline-block"> <span id="akMsg"></span></p>
+  <p id="akSum" class="hint"></p>
+  <div style="overflow:auto"><table id="akT"></table></div>
+
   <h2 style="margin-top:34px">Bauregeln vorab erfassen</h2>
   <p class="hint">Liest die Reglemente der grössten Deutschschweizer Gemeinden (alle Zonen) und speichert sie. Läuft im Hintergrund auf dem Server und stoppt beim Budget. Bereits erfasste Gemeinden werden übersprungen.</p>
   <p><label style="display:inline-block;width:auto">Budget USD <input id="bbB" value="190" style="width:80px"></label>
@@ -55,6 +70,7 @@
 .adm h1 { margin: 4px 0 14px } #sf { display: flex; gap: 10px; align-items: end; flex-wrap: wrap } #sf input { width: 100%; font: inherit; padding: 10px; border: 1px solid #c5ccd4; border-radius: 8px; box-sizing: border-box } #sf .btn { width: auto; margin: 0 } .adm .tbl { overflow-x: auto } .adm table { width: 100%; border-collapse: collapse; font-size: 14px }
 .adm th, .adm td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e3e8ec; vertical-align: top }
 .adm td.act { white-space: nowrap } .adm td.act button, .adm td.act a { font: inherit; font-size: 13px; margin: 0 6px 4px 0; padding: 4px 9px; border: 1px solid #c5ccd4; border-radius: 6px; background: #fff; color: #0e5a63; cursor: pointer; text-decoration: none; display: inline-block }
+.adm button.link { background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer; font: inherit; text-decoration: underline } .adm td.acts > * { display: block; margin-bottom: 4px; text-align: left }
 .adm .ok { color: #3f8f5f; font-weight: 600 } .adm .bad { color: #b0412b; font-weight: 600 } .adm .mut { color: #8793a0; font-size: 12px }
   #brf label { display:flex; flex-direction:column; gap:3px; font-size:.8rem; color:#5b6b78 } #brf input { padding:7px 9px; border:1px solid #c5ccd4; border-radius:8px; font:inherit; color:#16222b }
 </style>
@@ -116,6 +132,36 @@
   $('brf').addEventListener('submit', async e => { e.preventDefault(); err(''); const d = Object.fromEntries(new FormData($('brf')));
     try { await post('/admin/api/bauregeln', d); $('brf').reset(); loadBR(); } catch (x) { err(x.message); } });
   loadBR();
+  // --- Besucherstatistik ---
+  async function loadStats() { try { const j = await (await fetch('/admin/api/stats?days=' + $('stD').value)).json(), e = j.total.events || {};
+    $('stSum').textContent = `· ${j.total.views} Aufrufe, ${j.total.visitors} Besucher · Bestellung gestartet ${e.checkout || 0} · bezahlt ${e.paid || 0} · Gratisberichte ${e.gratis || 0}`;
+    $('stDays').innerHTML = '<tr><th>Tag</th><th>Besucher</th><th>Aufrufe</th><th>Start</th><th>bezahlt</th><th>gratis</th></tr>' + (j.days.map(x => `<tr><td>${x.day.slice(8)}.${x.day.slice(5, 7)}.</td><td>${x.visitors}</td><td>${x.views}</td><td>${x.checkout || ''}</td><td>${x.paid || ''}</td><td>${x.gratis || ''}</td></tr>`).join('') || '<tr><td colspan="6">Noch keine Daten.</td></tr>');
+    $('stSrc').innerHTML = '<tr><th>Herkunft</th><th>Aufrufe</th></tr>' + j.sources.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') + (j.campaigns.length ? '<tr><th>Kampagne / Code</th><th>Aufrufe</th></tr>' + j.campaigns.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('') : '');
+    $('stPages').innerHTML = '<tr><th>Seite</th><th>Aufrufe</th></tr>' + j.pages.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('');
+  } catch (x) {} }
+  $('stD').onchange = loadStats; loadStats();
+  // --- Akquise ---
+  let AK = [];
+  async function loadAk() { try { AK = await (await fetch('/admin/api/akquise')).json(); } catch (x) { AK = []; }
+    AK.sort((a, b) => (a.segment || '').localeCompare(b.segment || '') || (a.firma || '').localeCompare(b.firma || ''));
+    const sent = AK.filter(x => x.sentAt).length, opened = AK.filter(x => x.visits).length, used = AK.filter(x => x.usedAt).length;
+    $('akSum').textContent = AK.length ? `${AK.length} Firmen · gesendet ${sent} · Link geöffnet ${opened}${sent ? ' (' + Math.round(100 * opened / sent) + ' %)' : ''} · Gratisbericht bezogen ${used}${sent ? ' (' + Math.round(100 * used / sent) + ' %)' : ''}` : 'Noch keine Liste geladen.';
+    $('akT').innerHTML = AK.length ? '<tr><th>Firma</th><th>Bereich</th><th>Warum</th><th>Mail</th><th>Gesendet</th><th>Link geöffnet</th><th>Gratisbericht</th></tr>' + AK.map((x, i) => `<tr>
+      <td><b>${esc(x.firma)}</b><br><span class="mut">${esc(x.person || '')}${x.person ? ' · ' : ''}${esc(x.ort || '')}<br>${esc(x.email)}</span></td>
+      <td>${esc(x.segment || '')}</td><td class="mut" style="max-width:240px">${esc(x.grund || '')}</td>
+      <td class="acts"><a href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(x.betreff)}&body=${encodeURIComponent(x.mail)}">Mail öffnen</a><button class="link" data-ak="copy" data-i="${i}" type="button">Text kopieren</button><button class="link" data-ak="show" data-i="${i}" type="button">ansehen</button></td>
+      <td>${x.sentAt ? d(x.sentAt) + ' <button class="link" data-ak="unsent" data-i="' + i + '" type="button">zurück</button>' : '<button class="btn small" data-ak="sent" data-i="' + i + '" type="button">gesendet</button>'}</td>
+      <td>${x.visits ? x.visits + '× · ' + d(x.lastVisitAt) : '–'}</td><td>${x.usedAt ? d(x.usedAt) + (x.orderId ? ' <a href="/admin/api/orders/' + x.orderId + '/pdf">PDF</a>' : '') : '–'}</td></tr>
+      <tr id="akp${i}" hidden><td colspan="7"><b>${esc(x.betreff)}</b><pre style="white-space:pre-wrap;font:inherit;background:#f6f6f4;padding:10px;border-radius:8px;margin:6px 0">${esc(x.mail)}</pre></td></tr>`).join('') : '';
+  }
+  $('akT').addEventListener('click', async e => { const b = e.target.closest('[data-ak]'); if (!b) return; const x = AK[+b.dataset.i];
+    if (b.dataset.ak === 'show') { const r = $('akp' + b.dataset.i); r.hidden = !r.hidden; return; }
+    if (b.dataset.ak === 'copy') { await navigator.clipboard.writeText(x.mail); b.textContent = 'kopiert'; return; }
+    try { await post(`/admin/api/akquise/${x.code}/sent`, { sent: b.dataset.ak === 'sent' }); loadAk(); } catch (er) { err(er.message); } });
+  $('akFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('akMsg').textContent = 'wird geladen …';
+    try { const list = JSON.parse(await f.text()), j = await post('/admin/api/akquise/import', { list }); $('akMsg').textContent = `${j.added} neu, ${j.updated} aktualisiert.`; loadAk(); }
+    catch (x) { $('akMsg').textContent = 'Fehler: ' + x.message; } e.target.value = ''; });
+  loadAk(); setInterval(loadAk, 60000);
   const bb = async () => { try { const j = await (await fetch('/admin/api/bzr-batch')).json();
     $('bbS').textContent = `${j.running ? 'läuft' + (j.current ? ' – ' + j.current : '') : 'gestoppt'} · ${j.ok} Gemeinden, ${j.zones} Zonen · übersprungen ${j.skipped} · Fehler ${j.errors} · USD ${j.spent}${j.budget ? ' von ' + j.budget : ''}${j.running ? ' · ' + j.parallel + ' gleichzeitig' : ''}`;
     $('bbLog').textContent = j.tail.join('\n'); } catch {} };

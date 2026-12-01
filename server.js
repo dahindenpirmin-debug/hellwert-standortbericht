@@ -11,6 +11,8 @@ const ascii = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'u
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+const track = require('./lib/track'), akquise = require('./lib/akquise');
+app.use(track.mw); // Besucherstatistik ohne Cookies
 
 if (!stripe && !cfg.allowTestCheckout) console.warn('WARNUNG: STRIPE_SECRET_KEY fehlt – Bestellungen sind nicht möglich.');
 if (cfg.allowTestCheckout) console.warn('WARNUNG: ALLOW_TEST_CHECKOUT=1 – Berichte werden OHNE Zahlung ausgeliefert. Nicht in Produktion verwenden.');
@@ -21,7 +23,7 @@ function creditPackage(token, pkgId, ref) {
 }
 function markPaid(id, extra = {}) {
   const o = orders.get(id); if (!o) return;
-  if (!o.paid) orders.update(id, { paid: true, paidAt: new Date().toISOString(), ...extra });
+  if (!o.paid) { orders.update(id, { paid: true, paidAt: new Date().toISOString(), ...extra }); track.event(extra.gratis ? 'gratis' : extra.test ? 'test' : 'paid'); }
   fulfil(id);
 }
 
@@ -60,7 +62,7 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req,
 });
 
 // Logo-Upload im Firmenprofil braucht mehr Platz als die uebrigen Anfragen
-app.use((req, res, next) => (/^\/api\/b2b\/[a-f0-9]{40}\/profile$/.test(req.path) ? express.json({ limit: '500kb' }) : express.json({ limit: '60kb' }))(req, res, next));
+app.use((req, res, next) => (/^\/api\/b2b\/[a-f0-9]{40}\/profile$|^\/admin\/api\/akquise\/import$/.test(req.path) ? express.json({ limit: '500kb' }) : express.json({ limit: '60kb' }))(req, res, next));
 
 // --- einfaches Rate-Limit pro IP ---
 const hits = new Map();
@@ -84,6 +86,8 @@ app.get('/api/search', limit(40, 60000), async (req, res) => {
   try { res.json(await geo.searchAddress(q)); } catch (e) { res.status(502).json({ error: 'Adresssuche zurzeit nicht erreichbar.' }); }
 });
 
+// Gratis-Code pruefen (fuer den Hinweis im Bestellformular)
+app.get('/api/gratis/:code', limit(30, 600000), (req, res) => { const x = akquise.get(req.params.code); res.json({ ok: !!x && !x.usedAt, used: !!x?.usedAt }); });
 app.post('/api/checkout', limit(10, 600000), async (req, res) => {
   const { label, E, N, floor, email, waiver } = req.body || {}, lang = ['fr', 'it', 'en'].includes(req.body?.lang) ? req.body.lang : 'de', M = require('./lib/i18n').MSG[lang];
   if (typeof label !== 'string' || label.length < 5 || label.length > 160 || !geo.inSwitzerland(+E, +N)) return res.status(400).json({ error: M.pick });
@@ -93,6 +97,13 @@ app.post('/api/checkout', limit(10, 600000), async (req, res) => {
   const pt = req.body?.partner ? require('./lib/partners').get(req.body.partner) : null;
   const o = orders.create({ label: label.replace(/[<>]/g, '').replace(/ (\d{4}) /, ', $1 '), E: +E, N: +N, floor, email: email || null, lang, waiverAt: new Date().toISOString(), ...(pt && pt.active ? { partner: pt.code } : {}) });
   const url = `${cfg.baseUrl}${lang === 'de' ? '' : '/' + lang}/bericht/${o.id}`;
+  track.event('checkout');
+  // Persoenlicher Gratis-Code aus der Akquise (?g=CODE): ein Bericht ohne Zahlung, danach ist der Code verbraucht
+  if (req.body?.voucher) {
+    if (!akquise.usable(req.body.voucher)) return res.status(409).json({ error: M.voucherUsed || 'Dieser Gratis-Code wurde bereits eingelöst.' });
+    akquise.redeem(req.body.voucher, o.id);
+    markPaid(o.id, { gratis: true, voucher: akquise.norm(req.body.voucher) }); return res.json({ url });
+  }
   if (!stripe) {
     if (!cfg.allowTestCheckout) return res.status(503).json({ error: M.payOff });
     markPaid(o.id, { test: true }); return res.json({ url });
