@@ -13,6 +13,17 @@ app.disable('x-powered-by');
 app.set('trust proxy', 1);
 const track = require('./lib/track'), akquise = require('./lib/akquise');
 app.use(track.mw); // Besucherstatistik ohne Cookies
+// Nur-Lese-Statistik mit Schluessel (im Code liegt nur dessen SHA-256): Seitenaufrufe, Herkunft, Kampagnen und
+// je Gratis-Code nur Zaehler (keine Firmen, keine Adressen).
+app.get('/api/stats', (req, res) => {
+  const crypto = require('crypto'); let keys = [];
+  try { keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'stats-keys.json'), 'utf8')); } catch {}
+  const h = crypto.createHash('sha256').update('lagebild-stats:' + String(req.query.k || '')).digest('hex');
+  if (!req.query.k || !keys.includes(h)) return res.status(404).json({ error: 'not found' });
+  res.set('Cache-Control', 'no-store');
+  const codes = akquise.list().map(x => ({ code: x.code, visits: x.visits || 0, firstVisitAt: x.firstVisitAt || null, lastVisitAt: x.lastVisitAt || null, usedAt: x.usedAt || null }));
+  res.json({ ...track.report(Math.max(1, Math.min(400, +req.query.days || 30))), codes });
+});
 
 if (!stripe && !cfg.allowTestCheckout) console.warn('WARNUNG: STRIPE_SECRET_KEY fehlt – Bestellungen sind nicht möglich.');
 if (cfg.allowTestCheckout) console.warn('WARNUNG: ALLOW_TEST_CHECKOUT=1 – Berichte werden OHNE Zahlung ausgeliefert. Nicht in Produktion verwenden.');
