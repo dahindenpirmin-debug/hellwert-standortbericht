@@ -20,7 +20,7 @@ app.get('/api/stats', (req, res) => {
   try { keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'stats-keys.json'), 'utf8')); } catch {}
   const h = crypto.createHash('sha256').update('lagebild-stats:' + String(req.query.k || '')).digest('hex');
   if (!req.query.k || !keys.includes(h)) return res.status(404).json({ error: 'not found' });
-  res.set('Cache-Control', 'no-store');
+  res.set({ 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' }); // Abruf aus dem Dashboard (Schluessel bleibt Pflicht)
   const codes = akquise.list().map(x => ({ code: x.code, visits: x.visits || 0, firstVisitAt: x.firstVisitAt || null, lastVisitAt: x.lastVisitAt || null, usedAt: x.usedAt || null }));
   res.json({ ...track.report(Math.max(1, Math.min(400, +req.query.days || 30))), codes });
 });
