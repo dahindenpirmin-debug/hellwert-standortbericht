@@ -40,7 +40,7 @@ const nb = require('../lib/nachbarschaft'), st = require('../lib/steigerungen');
   // Rechner
   const m1 = st.maxSelbst({ eigenmittel: 300000, einkommen: 180000 }); assert.strictEqual(m1.byEquity, 1304000); assert.ok(m1.max <= m1.byEquity && m1.max <= m1.byIncome);
   const m2 = st.maxAnlage({ mietertrag: 60000, zielrendite: 4, sanierung: 100000 }); assert.strictEqual(m2.wert, 1500000); assert.strictEqual(m2.max, 1359000);
-  const b = st.bieter({ id: 't1', zweck: 'anlage', eingaben: { mietertrag: 60000, zielrendite: 4 } }); assert.ok(st.buildHtml(b).includes('Höchstgebot'));
+  const b = await st.bieter({ id: 't1', zweck: 'anlage', eingaben: { mietertrag: 60000, zielrendite: 4 } }); assert.ok(st.buildHtml(b).includes('Höchstgebot'));
   // SHAB-Parser mit einem Muster
   const px = st.parseShab('<bulk><publication><meta><id>abc-1</id><publicationNumber>SB01-0000001</publicationNumber><cantons>LU</cantons><registrationOffice><displayName>Betreibungsamt X</displayName><street>Gasse</street><streetNumber>1</streetNumber><swissZipCode>6000</swissZipCode><town>Luzern</town></registrationOffice></meta><content><auction><date>2027-03-01</date><time>14:00:00</time><location>Saal</location></auction><auctionObjects>Einfamilienhaus, Schätzwert CHF 850\'000</auctionObjects></content></publication></bulk>');
   assert.deepStrictEqual([px[0].datum, px[0].kanton, px[0].objektart, px[0].schaetzwert, px[0].amt], ['2027-03-01', 'LU', 'Einfamilienhaus', 850000, 'Betreibungsamt X']);
