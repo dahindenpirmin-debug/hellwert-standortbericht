@@ -45,6 +45,7 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req,
   try { event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], cfg.stripeWebhookSecret); }
   catch (e) { return res.status(400).send(`Signatur ungültig: ${e.message}`); }
   const obj = event.data.object;
+  try { require('./lib/produkte').onStripe(event); } catch (e) { console.error('Abo-Webhook', e.message); }
   switch (event.type) {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded': {
@@ -340,6 +341,9 @@ app.get('/api/v1/reports/:id/pdf', apiAuth, (req, res) => { const o = apiOrder(r
 app.get('/api/v1/reports/:id/data', apiAuth, (req, res) => { const o = apiOrder(req, res); if (!o) return;
   if (o.status !== 'ready') return res.status(409).json({ error: 'Bericht noch nicht fertig.', status: o.status });
   res.type('application/json').send(fs.readFileSync(orders.pdfPath(o.id).replace(/\.pdf$/, '.data.json'))); });
+
+// --- Nachbarschaftsbericht/Baualarm und Steigerungen (lib/produkte.js) ---
+require('./lib/produkte').mount(app, { stripe, markPaid, limit });
 
 // --- Seiten (serverseitig gerendert, siehe lib/site.js) ---
 const site = require('./lib/site');
