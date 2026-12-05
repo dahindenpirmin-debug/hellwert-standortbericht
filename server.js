@@ -246,6 +246,22 @@ app.post('/api/b2b/signup', limit(5, 600000), async (req, res) => {
   catch (e) { console.error('Stripe Paket', e.message); res.status(e.status || 502).json({ error: e.status ? e.message : 'Zahlung konnte nicht gestartet werden.', token: a.token }); }
 });
 
+// Firmenkonto vorbereiten (Akquise): Konto mit Logo, Design und geschenktem Guthaben anlegen, ohne Mail und ohne Zahlung.
+// Nur mit Schluessel; im Code liegt nur dessen SHA-256-Wert (content/grant-keys.json).
+app.post('/api/b2b/provision', limit(20, 600000), (req, res) => {
+  const b = req.body || {}, crypto = require('crypto'); let keys = [];
+  try { keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'grant-keys.json'), 'utf8')); } catch {}
+  const h = crypto.createHash('sha256').update('lagebild-grant:' + String(b.k || '')).digest('hex');
+  if (!b.k || !keys.includes(h)) return res.status(404).json({ error: 'not found' });
+  if (typeof b.company !== 'string' || b.company.trim().length < 2 || b.company.length > 120) return res.status(400).json({ error: 'Firmenname fehlt.' });
+  if (b.logo != null && (typeof b.logo !== 'string' || !/^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(b.logo) || b.logo.length > 450000)) return res.status(400).json({ error: 'Logo bitte als PNG, JPG oder SVG bis 300 KB.' });
+  const credits = Math.max(0, Math.min(20, parseInt(b.credits, 10) || 0));
+  const a = accounts.create({ company: b.company.trim().replace(/[<>]/g, ''), email: typeof b.email === 'string' ? b.email.trim().slice(0, 160) : '', contact: String(b.contact || '').slice(0, 160).replace(/[<>]/g, ''),
+    logo: b.logo || null, theme: require('./lib/wltheme').clean(b.theme), credits });
+  if (credits) accounts.update(a.token, { purchases: [{ ref: 'geschenk', pkg: 'geschenk', credits, amount: 0, at: new Date().toISOString() }] });
+  res.json({ token: a.token, url: `${cfg.baseUrl}/firma/${a.token}`, credits });
+});
+
 const cleanBilling = b => { if (!b || typeof b !== 'object') return {}; const c = v => String(v || '').slice(0, 100).replace(/[<>]/g, '').trim();
   return { line1: c(b.line1), postal: c(b.postal).slice(0, 10), city: c(b.city) }; };
 
@@ -267,13 +283,14 @@ const orderView = id => { const o = orders.get(id); return o && { id, label: o.l
 
 app.get('/api/b2b/:token', limit(120, 60000), async (req, res) => {
   const a = await loadAccount(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
-  res.json({ company: a.company, email: a.email, contact: a.contact, logo: a.logo, credits: a.credits, purchases: a.purchases,
+  res.json({ company: a.company, email: a.email, contact: a.contact, logo: a.logo, theme: a.theme || null, credits: a.credits, purchases: a.purchases,
     openInvoice: a.pendingInvoice ? (a.openInvoiceUrl || true) : null,
     orders: a.orders.slice().reverse().slice(0, 500).map(orderView).filter(Boolean), testMode: !stripe && cfg.allowTestCheckout });
 });
 app.post('/api/b2b/:token/profile', limit(20, 600000), (req, res) => {
   const a = accounts.get(req.params.token); if (!a) return res.status(404).json({ error: 'Firmenkonto nicht gefunden.' });
-  const { company, contact, logo } = req.body || {}, patch = {};
+  const { company, contact, logo, theme } = req.body || {}, patch = {};
+  if (theme !== undefined) patch.theme = require('./lib/wltheme').clean(theme);
   if (typeof company === 'string' && company.trim().length >= 2) patch.company = company.trim().slice(0, 120).replace(/[<>]/g, '');
   if (typeof contact === 'string') patch.contact = contact.slice(0, 160).replace(/[<>]/g, '');
   if (logo === null) patch.logo = null;

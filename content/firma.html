@@ -36,6 +36,8 @@
       <label for="pcontact">Kontaktzeile im Bericht</label><input id="pcontact" type="text" placeholder="Anna Muster · 041 000 00 00 · firma.ch">
       <label for="plogo">Logo (PNG, JPG oder SVG, bis 300 KB)</label><input id="plogo" type="file" accept="image/png,image/jpeg,image/svg+xml">
       <p class="hint"><img id="logoPrev" alt="" style="max-height:48px;max-width:220px;display:none"> <a href="#" id="logoDel" hidden>Logo entfernen</a></p>
+      <label for="pcolor">Hauptfarbe im Bericht (Ihre Firmenfarbe)</label><div style="display:flex;gap:10px;align-items:center"><input id="pcolor" type="color" value="#0e5a63" style="width:56px;height:38px;padding:2px"><label class="check" style="margin:0"><input type="checkbox" id="pcolorOn"><span>Eigene Farbe verwenden</span></label></div>
+      <label for="pfont">Schrift im Bericht</label><select id="pfont"><option value="">Standard (Inter)</option><option value="barlow">Barlow</option><option value="plex">IBM Plex Sans</option><option value="montserrat">Montserrat</option><option value="arial">Arial</option></select>
       <button class="btn" type="submit">Speichern</button><p class="hint" id="pmsg" hidden>Gespeichert. Gilt für alle neuen Berichte.</p>
     </form>
     <div class="order" id="kaufen">
@@ -70,6 +72,7 @@
     $('testBanner').hidden = !a.testMode; $('co').textContent = a.company;
     $('openInv').hidden = !a.openInvoice; if (typeof a.openInvoice === 'string') $('openInvLink').href = a.openInvoice; $('credits').textContent = a.credits; $('key').textContent = token;
     if (!$('pco').value) { $('pco').value = a.company; $('pcontact').value = a.contact || ''; }
+    if (!window.__th) { window.__th = 1; const t = a.theme || {}; $('pcolorOn').checked = !!t.color; if (t.color) $('pcolor').value = t.color; $('pfont').value = t.font || ''; window.__acc = t.accent || null; }
     $('logoPrev').src = a.logo || ''; $('logoPrev').style.display = a.logo ? 'inline' : 'none'; $('logoDel').hidden = !a.logo;
     $('tbl').innerHTML = '<tr><th>Adresse</th><th>Referenz</th><th>Status</th><th>Bestellt</th><th></th></tr>' + (a.orders.length ? a.orders.map(o => `<tr><td>${esc(o.label)} · ${esc(o.floor)}</td><td>${esc(o.ref)}</td><td class="st-${o.status}">${label[o.status] || o.status}${o.status === 'generating' ? ` ${o.progress} %` : ''}</td><td>${new Date(o.createdAt).toLocaleDateString('de-CH')}</td><td>${o.pdf ? `<a href="${o.pdf}">PDF</a> · <a href="${o.data}">JSON</a>` : `<a href="${o.page}">Status</a>`}</td></tr>`).join('') : '<tr><td colspan="5">Noch keine Berichte.</td></tr>');
     clearTimeout(timer); if (a.orders.some(o => o.status !== 'ready' && o.status !== 'failed')) timer = setTimeout(load, 4000);
@@ -100,7 +103,7 @@
     const rd = new FileReader(); rd.onload = () => { logo = rd.result; $('logoPrev').src = logo; $('logoPrev').style.display = 'inline'; }; rd.readAsDataURL(f); };
   $('logoDel').onclick = async e => { e.preventDefault(); await post(api + '/profile', { logo: null }); logo = undefined; load(); };
   $('prof').addEventListener('submit', async e => { e.preventDefault(); err('');
-    try { await post(api + '/profile', { company: $('pco').value, contact: $('pcontact').value, ...(logo ? { logo } : {}) }); $('pmsg').hidden = false; setTimeout(() => { $('pmsg').hidden = true; }, 3000); load(); } catch (x) { err(x.message); } });
+    try { await post(api + '/profile', { company: $('pco').value, contact: $('pcontact').value, theme: { color: $('pcolorOn').checked ? $('pcolor').value : null, accent: window.__acc, font: $('pfont').value || null }, ...(logo ? { logo } : {}) }); $('pmsg').hidden = false; setTimeout(() => { $('pmsg').hidden = true; }, 3000); load(); } catch (x) { err(x.message); } });
   load();
 })();
 </script>
